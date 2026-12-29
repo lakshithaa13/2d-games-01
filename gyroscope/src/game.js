@@ -40,6 +40,7 @@ export class GyroscopeGame {
     this.ctx = canvas.getContext("2d");
     this.hud = hudElements;
 
+    this.chamberId = "crucible";
     this.paused = false;
     this.time = 0;
 
@@ -80,6 +81,23 @@ export class GyroscopeGame {
     this.reset();
   }
 
+  setChamber(chamberId) {
+    this.chamberId = chamberId;
+    this.reset();
+  }
+
+  _buildChamberPlatforms() {
+    if (this.chamberId === "crucible") {
+      // Chamber 1: "The Awakening" — wide, forgiving, stable brass platforms
+      return [
+        { x: 52, y: 424, w: 200, h: 16, state: "stable", timer: 0, active: true },
+        { x: 300, y: 368, w: 200, h: 16, state: "stable", timer: 0, active: true },
+        { x: 548, y: 424, w: 200, h: 16, state: "stable", timer: 0, active: true },
+      ];
+    }
+    return createChamberPlatforms();
+  }
+
   reset() {
     this.tiltX = 0;
     this.tiltY = 0;
@@ -92,13 +110,13 @@ export class GyroscopeGame {
       this.gyroscope.reset();
       this.gyroscope.rotorSpeed = this.rotorSpeed;
     }
-    // Reset unstable platforms on chamber reset
+    // Reset platforms and chamber objects
     if (this.platforms) {
-      this.platforms = createChamberPlatforms();
-    this.aetherNodes = createAetherNodes();
-    this.ringCollectibles = createRingCollectibles();
-    this.conveyor = createConveyor();
-    this.hazards = createHazards();
+      this.platforms = this._buildChamberPlatforms();
+      this.aetherNodes = createAetherNodes();
+      this.ringCollectibles = createRingCollectibles();
+      this.conveyor = createConveyor();
+      this.hazards = createHazards();
     }
     if (this.player) this.player.reset();
   }
@@ -240,7 +258,9 @@ export class GyroscopeGame {
     updateAetherNodes(this.aetherNodes, this.player, dt);
     updateRingCollectibles(this.ringCollectibles, this.player, dt);
     updateConveyor(this.conveyor, this.player, getAetherProgress(this.aetherNodes).activated, dt);
-    updateHazards(this.hazards, this.player, dt);
+    if (this.chamberId !== "crucible") {
+      updateHazards(this.hazards, this.player, dt);
+    }
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -404,7 +424,46 @@ export class GyroscopeGame {
     drawConveyor(ctx, this.conveyor);
     drawAetherNodes(ctx, this.aetherNodes);
     drawRingCollectibles(ctx, this.ringCollectibles);
-    drawHazards(ctx, this.hazards);
+    if (this.chamberId !== "crucible") {
+      drawHazards(ctx, this.hazards);
+    }
+
+    // Chamber 1: sequential beginner-friendly objective banner
+    if (this.chamberId === "crucible") {
+      const aetherDone = getAetherProgress(this.aetherNodes).remaining === 0;
+      const ringsDone =
+        getRingProgress(this.ringCollectibles).totalCollected ===
+        getRingProgress(this.ringCollectibles).total;
+      const aligned = this.gyroscope.getAlignment().aligned;
+
+      let stepText = "STEP 1/3: Jump to activate all 4 Aether Nodes";
+      let stepColor = "#7dd3fc";
+      if (aetherDone && !ringsDone) {
+        stepText = "STEP 2/3: Collect all Outer & Inner Rings";
+        stepColor = "#ff9d42";
+      } else if (aetherDone && ringsDone && !aligned) {
+        stepText = "STEP 3/3: Align Outer (Q/E) & Inner (Z/C) Rings";
+        stepColor = "#f3d27a";
+      } else if (aetherDone && ringsDone && aligned) {
+        stepText = "CHAMBER 1 COMPLETE — The Awakening!";
+        stepColor = "#f3d27a";
+      }
+
+      ctx.save();
+      ctx.fillStyle = "rgba(7, 8, 11, 0.72)";
+      ctx.strokeStyle = "rgba(156, 111, 38, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 210, 14, 420, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = stepColor;
+      ctx.font = "700 13px ui-monospace, SFMono-Regular, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(stepText, cx, 35);
+      ctx.restore();
+    }
 
     // 8c. Main Playable Clockwork Automaton
     this.player.draw(ctx);

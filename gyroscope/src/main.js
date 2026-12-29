@@ -8,9 +8,9 @@ import { InputHandler } from "./input.js";
 // Chamber definitions
 const CHAMBERS = {
   crucible: {
-    name: "I. Obsidian Crucible",
-    desc: "Stabilize the ancient brass gyroscope inside the central forge. Counter subtle drift and keep the molten core centered.",
-    speed: 5.2,
+    name: "I. The Awakening",
+    desc: "A wide, hazard-free forge chamber. Follow the 3 sequential objectives: activate Aether nodes, collect rings, and align the outer gyroscope ring.",
+    speed: 4.5,
   },
   pendulum: {
     name: "II. Brass Pendulum",
@@ -78,6 +78,7 @@ function updateBriefingText() {
 
 function launchGame() {
   const chamber = CHAMBERS[selectedChamberKey];
+  game.setChamber(selectedChamberKey);
   game.rotorSpeed = Number(rotorSpeedSelect.value) || chamber.speed;
   game.paused = false;
   toggleSpinBtn.textContent = "Pause";
