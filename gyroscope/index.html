@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gyroscope — 2D Canvas Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>GYROSCOPE</h1>
+      <p class="subtitle">Keep the spinning core balanced using Arrow Keys, WASD, or Pointer Drag</p>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="560" aria-label="Gyroscope 2D game canvas"></canvas>
+    </main>
+
+    <footer class="controls">
+      <div class="hud">
+        <span class="badge">Tilt X: <strong id="tiltX">0.0°</strong></span>
+        <span class="badge">Tilt Y: <strong id="tiltY">0.0°</strong></span>
+        <span class="badge">Stability: <strong id="stability">100%</strong></span>
+      </div>
+      <div class="actions">
+        <button id="toggleSpinBtn" type="button">Pause</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
