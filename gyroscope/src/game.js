@@ -3,6 +3,7 @@
  * Core 2D Gyroscope simulation and steampunk forge rendering system.
  */
 import { Player } from "./player.js";
+import { MechanicalGyroscope } from "./gyroscope.js";
 
 const THEME = {
   obsidianDeep: "#07080b",
@@ -55,6 +56,9 @@ export class GyroscopeGame {
       { x: 540, y: 405, w: 150, h: 16 },
     ];
 
+    // Main mechanical gyroscope positioned inside the chamber
+    this.gyroscope = new MechanicalGyroscope(canvas.width / 2, canvas.height / 2 - 22);
+
     // Main playable Clockwork Automaton character
     this.player = new Player(canvas.width / 2 - 15, this.bounds.floorY - 44);
 
@@ -69,6 +73,10 @@ export class GyroscopeGame {
     this.rotorAngle = 0;
     this.rotorSpeed = 5.2;
     this.outerAngle = 0;
+    if (this.gyroscope) {
+      this.gyroscope.reset();
+      this.gyroscope.rotorSpeed = this.rotorSpeed;
+    }
     if (this.player) this.player.reset();
   }
 
@@ -178,6 +186,10 @@ export class GyroscopeGame {
 
     this.rotorAngle += (this.rotorSpeed + innerInput * 3.5) * dt;
     this.outerAngle += (0.25 + outerInput * 1.4) * dt;
+
+    // Update independent mechanical gyroscope rings (Q/E outer, Z/C inner)
+    this.gyroscope.rotorSpeed = this.rotorSpeed;
+    this.gyroscope.update(dt, { outerDir: outerInput, innerDir: innerInput });
 
     // Update playable character
     const moveX =
@@ -316,127 +328,8 @@ export class GyroscopeGame {
     ctx.stroke();
     ctx.restore();
 
-    // Calculate 2D tilt squash factors
-    const offsetX = this.tiltX * 1.4;
-    const offsetY = this.tiltY * 1.4;
-    const scaleX = Math.max(0.45, Math.cos((this.tiltX * Math.PI) / 180));
-    const scaleY = Math.max(0.45, Math.cos((this.tiltY * Math.PI) / 180));
-
-    // Shared metallic brass gradient
-    const brassGrad = ctx.createLinearGradient(cx - 200, cy - 200, cx + 200, cy + 200);
-    brassGrad.addColorStop(0, THEME.brassHighlight);
-    brassGrad.addColorStop(0.35, THEME.brassBright);
-    brassGrad.addColorStop(0.7, THEME.brassMid);
-    brassGrad.addColorStop(1, THEME.brassDark);
-
-    // 5. Outer Forge Gimbal Ring
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(this.outerAngle * 0.25);
-
-    // Dark recessed shadow ring
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.65)";
-    ctx.lineWidth = 20;
-    ctx.beginPath();
-    ctx.arc(0, 0, 195, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Main brass ring
-    ctx.strokeStyle = brassGrad;
-    ctx.lineWidth = 11;
-    ctx.beginPath();
-    ctx.arc(0, 0, 195, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Engraved degree ticks & rivets
-    for (let i = 0; i < 24; i++) {
-      const a = (i * Math.PI) / 12;
-      const major = i % 2 === 0;
-      ctx.strokeStyle = major ? "rgba(243, 210, 122, 0.72)" : "rgba(156, 111, 38, 0.45)";
-      ctx.lineWidth = major ? 2 : 1;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (major ? 180 : 185), Math.sin(a) * (major ? 180 : 185));
-      ctx.lineTo(Math.cos(a) * (major ? 210 : 205), Math.sin(a) * (major ? 210 : 205));
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 6. Middle Brass Gimbal Ring
-    ctx.save();
-    ctx.translate(cx + offsetX * 0.4, cy + offsetY * 0.4);
-    ctx.scale(scaleX, 1);
-    ctx.strokeStyle = THEME.brassBright;
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(0, 0, 145, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 7. Inner Copper Gimbal Ring
-    ctx.save();
-    ctx.translate(cx + offsetX * 0.75, cy + offsetY * 0.75);
-    ctx.scale(1, scaleY);
-    ctx.strokeStyle = THEME.copper;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 98, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 8. Spinning Clockwork Rotor & Molten Core
-    ctx.save();
-    ctx.translate(cx + offsetX, cy + offsetY);
-
-    // Soft ember aura behind the core
-    const coreGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, 72);
-    coreGlow.addColorStop(0, "rgba(255, 130, 50, 0.45)");
-    coreGlow.addColorStop(1, "rgba(255, 107, 43, 0)");
-    ctx.fillStyle = coreGlow;
-    ctx.beginPath();
-    ctx.arc(0, 0, 72, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.rotate(this.rotorAngle);
-
-    // Three brass rotor blades
-    for (let i = 0; i < 3; i++) {
-      ctx.save();
-      ctx.rotate((i * Math.PI * 2) / 3);
-      const bladeGrad = ctx.createLinearGradient(-8, -68, 8, -14);
-      bladeGrad.addColorStop(0, THEME.brassHighlight);
-      bladeGrad.addColorStop(0.55, THEME.brassBright);
-      bladeGrad.addColorStop(1, THEME.brassDark);
-      ctx.fillStyle = bladeGrad;
-      ctx.strokeStyle = THEME.brassDark;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(-8, -68, 16, 54, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Brass center housing
-    ctx.fillStyle = THEME.brassHighlight;
-    ctx.strokeStyle = THEME.brassDark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 21, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing molten forge core
-    ctx.fillStyle = THEME.ember;
-    ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#ffe0a3";
-    ctx.beginPath();
-    ctx.arc(-2, -2, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    // 5. Main Mechanical Gyroscope (outer brass ring, inner dark-metal/copper ring, stroboscope core)
+    this.gyroscope.draw(ctx, this.tiltX, this.tiltY);
 
     // 8b. Solid Forge Floor & Brass Platforms
     ctx.save();
