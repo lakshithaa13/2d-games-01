@@ -27,6 +27,11 @@ const CHAMBERS = {
     desc: "Shaking iron platforms require steady balance. Align the gyroscope rings to stabilize them and activate all Aether nodes.",
     speed: 7.0,
   },
+  grand: {
+    name: "V. The Grand Gyro",
+    desc: "The final forge trial. Reverse the conveyor, align the gyroscope rings, and activate all 5 Aether nodes while dodging moving gears and two slow pistons.",
+    speed: 7.6,
+  },
 };
 
 let selectedChamberKey = "crucible";
@@ -147,13 +152,20 @@ homeBtn.addEventListener("click", () => {
 window.addEventListener("keydown", (event) => {
   const code = event.code;
 
-  // Chamber quick-select shortcuts (1-4 unlocked currently)
-  if (code === "Digit1" || code === "Digit2" || code === "Digit3" || code === "Digit4") {
+  // Chamber quick-select shortcuts (1-5 unlocked)
+  if (
+    code === "Digit1" ||
+    code === "Digit2" ||
+    code === "Digit3" ||
+    code === "Digit4" ||
+    code === "Digit5"
+  ) {
     const map = {
       Digit1: "crucible",
       Digit2: "pendulum",
       Digit3: "ember",
       Digit4: "unstable",
+      Digit5: "grand",
     };
     selectedChamberKey = map[code];
     document.querySelectorAll(".chamber-card").forEach((c) => {

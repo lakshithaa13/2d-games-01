@@ -123,12 +123,23 @@ export class GyroscopeGame {
     if (this.platforms) {
       this.platforms = this._buildChamberPlatforms();
       this.aetherNodes = createAetherNodes();
+      // Chamber 5: "The Grand Gyro" uses 5 Aether nodes
+      if (this.chamberId === "grand") {
+        this.aetherNodes.push({ x: 400, y: 215, radius: 14, activated: false, pulse: 0.7, burst: 0 });
+      }
       this.ringCollectibles = createRingCollectibles();
       this.conveyor = createConveyor();
       this.hazards = createHazards();
       // Chamber 4 uses reduced, well-telegraphed obstacles (1 gear + 1 piston)
       if (this.chamberId === "unstable") {
         this.hazards.gears = [this.hazards.gears[0]];
+      }
+      // Chamber 5 uses both moving gears and two slow, well-telegraphed pistons
+      if (this.chamberId === "grand") {
+        this.hazards.pistons = [
+          { x: 226, w: 36, topY: 10, maxExtend: 155, extend: 0, phase: "idle", timer: 0 },
+          { x: 538, w: 36, topY: 10, maxExtend: 155, extend: 0, phase: "idle", timer: 1.8 },
+        ];
       }
     }
     if (this.player) this.player.reset();
@@ -442,12 +453,13 @@ export class GyroscopeGame {
       drawHazards(ctx, this.hazards);
     }
 
-    // Chamber 1, 2 & 3: sequential objective banners
+    // Chamber 1-5: sequential objective banners
     if (
       this.chamberId === "crucible" ||
       this.chamberId === "pendulum" ||
       this.chamberId === "ember" ||
-      this.chamberId === "unstable"
+      this.chamberId === "unstable" ||
+      this.chamberId === "grand"
     ) {
       const aetherProgress = getAetherProgress(this.aetherNodes);
       const aetherDone = aetherProgress.remaining === 0;
@@ -496,7 +508,7 @@ export class GyroscopeGame {
           stepText = "CHAMBER 3 COMPLETE — Turbulent Winds!";
           stepColor = "#f3d27a";
         }
-      } else {
+      } else if (this.chamberId === "unstable") {
         stepText = "STEP 1/2: Align Rings (Q/E & Z/C) to stabilize forge";
         stepColor = "#ff9d42";
         if (aligned && !aetherDone) {
@@ -504,6 +516,20 @@ export class GyroscopeGame {
           stepColor = "#7dd3fc";
         } else if (aetherDone && aligned) {
           stepText = "CHAMBER 4 COMPLETE — The Unstable Forge!";
+          stepColor = "#f3d27a";
+        }
+      } else {
+        const reversedOnce = aetherProgress.activated >= 1;
+        stepText = "STEP 1/3: Activate an Aether Node to Reverse Conveyor";
+        stepColor = "#ff9d42";
+        if (reversedOnce && !aligned) {
+          stepText = "STEP 2/3: Align Outer (Q/E) & Inner (Z/C) Rings";
+          stepColor = "#f3d27a";
+        } else if (reversedOnce && aligned && !aetherDone) {
+          stepText = `STEP 3/3: Activate all 5 Aether Nodes (${aetherProgress.activated}/5)`;
+          stepColor = "#7dd3fc";
+        } else if (reversedOnce && aligned && aetherDone) {
+          stepText = "GRAND GYRO COMPLETE — Master of the Forge!";
           stepColor = "#f3d27a";
         }
       }
