@@ -13,9 +13,9 @@ const CHAMBERS = {
     speed: 4.5,
   },
   pendulum: {
-    name: "II. Brass Pendulum",
-    desc: "Twin brass gears accelerate the forge floor. React quickly to maintain control as rotor momentum increases.",
-    speed: 6.8,
+    name: "II. Reversed Chamber",
+    desc: "Reverse the mechanical conveyor belt, align the gyroscope rings, and activate all Aether nodes amid simple forge obstacles.",
+    speed: 6.4,
   },
   ember: {
     name: "III. Ember Core",

@@ -428,25 +428,44 @@ export class GyroscopeGame {
       drawHazards(ctx, this.hazards);
     }
 
-    // Chamber 1: sequential beginner-friendly objective banner
-    if (this.chamberId === "crucible") {
-      const aetherDone = getAetherProgress(this.aetherNodes).remaining === 0;
+    // Chamber 1 & Chamber 2: sequential objective banners
+    if (this.chamberId === "crucible" || this.chamberId === "pendulum") {
+      const aetherProgress = getAetherProgress(this.aetherNodes);
+      const aetherDone = aetherProgress.remaining === 0;
       const ringsDone =
         getRingProgress(this.ringCollectibles).totalCollected ===
         getRingProgress(this.ringCollectibles).total;
       const aligned = this.gyroscope.getAlignment().aligned;
 
-      let stepText = "STEP 1/3: Jump to activate all 4 Aether Nodes";
+      let stepText = "";
       let stepColor = "#7dd3fc";
-      if (aetherDone && !ringsDone) {
-        stepText = "STEP 2/3: Collect all Outer & Inner Rings";
+
+      if (this.chamberId === "crucible") {
+        stepText = "STEP 1/3: Jump to activate all 4 Aether Nodes";
+        if (aetherDone && !ringsDone) {
+          stepText = "STEP 2/3: Collect all Outer & Inner Rings";
+          stepColor = "#ff9d42";
+        } else if (aetherDone && ringsDone && !aligned) {
+          stepText = "STEP 3/3: Align Outer (Q/E) & Inner (Z/C) Rings";
+          stepColor = "#f3d27a";
+        } else if (aetherDone && ringsDone && aligned) {
+          stepText = "CHAMBER 1 COMPLETE — The Awakening!";
+          stepColor = "#f3d27a";
+        }
+      } else {
+        const reversedOnce = aetherProgress.activated >= 1;
+        stepText = "STEP 1/3: Activate an Aether Node to Reverse Conveyor";
         stepColor = "#ff9d42";
-      } else if (aetherDone && ringsDone && !aligned) {
-        stepText = "STEP 3/3: Align Outer (Q/E) & Inner (Z/C) Rings";
-        stepColor = "#f3d27a";
-      } else if (aetherDone && ringsDone && aligned) {
-        stepText = "CHAMBER 1 COMPLETE — The Awakening!";
-        stepColor = "#f3d27a";
+        if (reversedOnce && !aligned) {
+          stepText = "STEP 2/3: Align Outer (Q/E) & Inner (Z/C) Rings";
+          stepColor = "#f3d27a";
+        } else if (reversedOnce && aligned && !aetherDone) {
+          stepText = "STEP 3/3: Activate all remaining Aether Nodes";
+          stepColor = "#7dd3fc";
+        } else if (reversedOnce && aligned && aetherDone) {
+          stepText = "CHAMBER 2 COMPLETE — Reversed Chamber!";
+          stepColor = "#f3d27a";
+        }
       }
 
       ctx.save();
@@ -454,7 +473,7 @@ export class GyroscopeGame {
       ctx.strokeStyle = "rgba(156, 111, 38, 0.55)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(cx - 210, 14, 420, 32, 8);
+      ctx.roundRect(cx - 220, 14, 440, 32, 8);
       ctx.fill();
       ctx.stroke();
 
