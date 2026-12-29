@@ -4,6 +4,7 @@
  */
 import { GyroscopeGame } from "./game.js";
 import { InputHandler } from "./input.js";
+import { ForgeAudio } from "./audio.js";
 
 // Chamber definitions & individual briefings
 const CHAMBERS = {
@@ -133,6 +134,7 @@ const rotorSpeedSelect = document.getElementById("rotorSpeedSelect");
 
 const input = new InputHandler(canvas);
 const game = new GyroscopeGame(canvas, hudElements);
+const audio = new ForgeAudio();
 
 function refreshChamberCards() {
   document.querySelectorAll(".chamber-card").forEach((card) => {
@@ -300,13 +302,22 @@ window.addEventListener("keydown", (event) => {
   } else if (code === "KeyH") {
     showScreen("homeScreen");
   } else if (code === "KeyM") {
-    // Mute toggle placeholder for future Web Audio support
-    activeChamberLabel.title = "Audio mute toggled (M)";
+    const muted = audio.toggleMute();
+    activeChamberLabel.textContent = `${CHAMBERS[selectedChamberKey].name}${muted ? " [MUTED]" : ""} — Arrow Keys, WASD, or Drag`;
+  } else if (code === "KeyW" || code === "ArrowUp" || code === "Space") {
+    audio.playJump();
+  } else if (code === "KeyQ" || code === "KeyE") {
+    audio.playGearTick(150);
+  } else if (code === "KeyZ" || code === "KeyC") {
+    audio.playGearTick(220);
   }
 });
 
 // Main loop
 let lastTime = performance.now();
+
+let lastActivatedNodes = 0;
+let lastCollectedRings = 0;
 
 function loop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -316,9 +327,23 @@ function loop(now) {
     game.update(dt, input.getTiltInput(), input.keys);
     game.draw();
 
+    // Audio feedback for Aether node activations and ring collections
+    const nodesNow = game.aetherNodes.filter((n) => n.activated).length;
+    if (nodesNow > lastActivatedNodes) {
+      audio.playNodeActivate();
+    }
+    lastActivatedNodes = nodesNow;
+
+    const ringsNow = game.ringCollectibles.filter((r) => r.collected).length;
+    if (ringsNow > lastCollectedRings) {
+      audio.playRingCollect();
+    }
+    lastCollectedRings = ringsNow;
+
     // Check sequential chamber completion (unlocks next chamber & enters LEVEL_COMPLETE manually)
     if (!completionShownForRun && game.isChamberComplete()) {
       completionShownForRun = true;
+      audio.playChamberComplete();
       completedChambers.add(selectedChamberKey);
       const currentIdx = CHAMBER_ORDER.indexOf(selectedChamberKey);
       const hasNext = currentIdx + 1 < CHAMBER_ORDER.length;
