@@ -115,6 +115,8 @@ export class GyroscopeGame {
     this.rotorAngle = 0;
     this.rotorSpeed = 5.2;
     this.outerAngle = 0;
+    this.stuckTimer = 0;
+    this.lastProgressKey = "";
     if (this.gyroscope) {
       this.gyroscope.reset();
       this.gyroscope.rotorSpeed = this.rotorSpeed;
@@ -306,6 +308,18 @@ export class GyroscopeGame {
     updateConveyor(this.conveyor, this.player, getAetherProgress(this.aetherNodes).activated, dt);
     if (this.chamberId !== "crucible") {
       updateHazards(this.hazards, this.player, dt);
+    }
+
+    // Track 7-second stuck hint timer (resets on any objective progress)
+    const apNow = getAetherProgress(this.aetherNodes);
+    const rpNow = getRingProgress(this.ringCollectibles);
+    const alignedNow = this.gyroscope.getAlignment().aligned;
+    const progressKey = `${apNow.activated}-${rpNow.totalCollected}-${alignedNow ? 1 : 0}`;
+    if (progressKey !== this.lastProgressKey) {
+      this.lastProgressKey = progressKey;
+      this.stuckTimer = 0;
+    } else if (!this.isChamberComplete()) {
+      this.stuckTimer += dt;
     }
 
     // Drift forge embers gently upward
@@ -577,23 +591,74 @@ export class GyroscopeGame {
       }
 
       ctx.save();
-      ctx.fillStyle = "rgba(7, 8, 11, 0.72)";
-      ctx.strokeStyle = "rgba(156, 111, 38, 0.55)";
+      ctx.fillStyle = "rgba(7, 8, 11, 0.78)";
+      ctx.strokeStyle = "rgba(156, 111, 38, 0.65)";
       ctx.lineWidth = 1.5;
+      const showHint = this.stuckTimer >= 7 && !this.isChamberComplete();
+      const boxH = showHint ? 52 : 34;
       ctx.beginPath();
-      ctx.roundRect(cx - 220, 14, 440, 32, 8);
+      ctx.roundRect(cx - 230, 12, 460, boxH, 8);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = stepColor;
       ctx.font = "700 13px ui-monospace, SFMono-Regular, Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(stepText, cx, 35);
+      ctx.fillText(stepText, cx, 33);
+
+      // Subtle 7-second stuck hint with Q/E and Z/C direction cues
+      if (showHint) {
+        ctx.fillStyle = "#f3d27a";
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, Consolas, monospace";
+        ctx.fillText(
+          aligned
+            ? "HINT: Follow the blue arrow to the nearest Aether Node."
+            : "HINT: Outer Ring [Q ◄ / E ►] · Inner Ring [Z ◄ / C ►] to align.",
+          cx,
+          52
+        );
+      }
       ctx.restore();
     }
 
     // 8c. Main Playable Clockwork Automaton
     this.player.draw(ctx);
+
+    // 8d. Guide arrow pointing to the nearest unactivated Aether node
+    const unattuned = this.aetherNodes.filter((n) => !n.activated);
+    if (unattuned.length > 0) {
+      const px = this.player.x + this.player.width / 2;
+      const py = this.player.y + this.player.height / 2;
+      let nearest = unattuned[0];
+      let bestDist = Math.hypot(nearest.x - px, nearest.y - py);
+      for (const n of unattuned) {
+        const d = Math.hypot(n.x - px, n.y - py);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = n;
+        }
+      }
+      if (bestDist > 42) {
+        const angle = Math.atan2(nearest.y - py, nearest.x - px);
+        const ax = px + Math.cos(angle) * 34;
+        const ay = py + Math.sin(angle) * 34;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(angle);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.strokeStyle = "#0b1020";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(8, 0);
+        ctx.lineTo(-5, -5);
+        ctx.lineTo(-2, 0);
+        ctx.lineTo(-5, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     // 9. Pause overlay
     if (this.paused) {
