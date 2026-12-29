@@ -3,31 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gyroscope — 2D Canvas Game</title>
+  <title>GYROFORGE — 2D Mechanical Forge Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <h1>GYROSCOPE</h1>
-      <p class="subtitle">Balance the clockwork core inside the obsidian forge — Arrow Keys, WASD, or Drag</p>
-    </header>
+    <!-- HOME PAGE -->
+    <section id="homeScreen" class="home-screen" aria-label="GYROFORGE Home Page">
+      <div class="home-card">
+        <div class="home-emblem" aria-hidden="true">⚙</div>
+        <h1 class="home-title">GYROFORGE</h1>
+        <p class="home-intro">
+          Deep inside an ancient obsidian forge, a clockwork gyroscope burns with molten energy.
+          Master its momentum, steady the spinning core, and survive every chamber.
+        </p>
 
-    <main class="canvas-wrapper">
-      <canvas id="gameCanvas" width="800" height="560" aria-label="Gyroscope 2D game canvas"></canvas>
-    </main>
+        <div class="home-actions">
+          <button id="playBtn" class="btn btn-primary" type="button">Play Game</button>
+          <button id="howToPlayBtn" class="btn btn-secondary" type="button">How to Play</button>
+        </div>
 
-    <footer class="controls">
-      <div class="hud">
-        <span class="badge">Tilt X: <strong id="tiltX">0.0°</strong></span>
-        <span class="badge">Tilt Y: <strong id="tiltY">0.0°</strong></span>
-        <span class="badge">Stability: <strong id="stability">100%</strong></span>
+        <nav class="home-subnav" aria-label="Secondary menu">
+          <button id="controlsBtn" class="btn btn-outline" type="button">Controls</button>
+          <button id="chambersBtn" class="btn btn-outline" type="button">Chambers</button>
+          <button id="settingsBtn" class="btn btn-outline" type="button">Settings</button>
+          <button id="exitBtn" class="btn btn-danger" type="button">Exit</button>
+        </nav>
       </div>
-      <div class="actions">
-        <button id="toggleSpinBtn" type="button">Pause</button>
-        <button id="resetBtn" type="button">Reset</button>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="game-screen hidden" aria-label="GYROFORGE Game View">
+      <header class="header">
+        <h1>GYROFORGE</h1>
+        <p class="subtitle">Balance the clockwork core inside the obsidian forge — Arrow Keys, WASD, or Drag</p>
+      </header>
+
+      <main class="canvas-wrapper">
+        <canvas id="gameCanvas" width="800" height="560" aria-label="Gyroforge 2D game canvas"></canvas>
+      </main>
+
+      <footer class="controls">
+        <div class="hud">
+          <span class="badge">Tilt X: <strong id="tiltX">0.0°</strong></span>
+          <span class="badge">Tilt Y: <strong id="tiltY">0.0°</strong></span>
+          <span class="badge">Stability: <strong id="stability">100%</strong></span>
+        </div>
+        <div class="actions">
+          <button id="toggleSpinBtn" class="btn btn-secondary" type="button">Pause</button>
+          <button id="resetBtn" class="btn btn-secondary" type="button">Reset</button>
+          <button id="homeBtn" class="btn btn-outline" type="button">Home</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h2 id="modalTitle" class="modal-title">Title</h2>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="modalCloseBtn" class="btn btn-primary" type="button">Close</button>
       </div>
-    </footer>
+    </div>
   </div>
 
   <script type="module" src="src/main.js"></script>
