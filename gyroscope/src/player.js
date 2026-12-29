@@ -23,6 +23,11 @@ export class Player {
     this.grounded = false;
     this.facing = 1; // 1 = right, -1 = left
     this.animTime = 0;
+
+    // Jump system state
+    this.jumpBufferTimer = 0;
+    this.jumpHeld = false;
+    this.landTimer = 0;
   }
 
   /**
@@ -38,9 +43,12 @@ export class Player {
     const friction = 1800;
     const turnBoost = 1.6;
     const gravity = 1150;
-    const jumpStrength = 490;
+    const fallGravityScale = 1.25;
+    const maxFallSpeed = 680;
+    const jumpStrength = 500;
+    const jumpBufferDuration = 0.12;
 
-    // Smooth horizontal acceleration, responsive turn-around, and friction
+    // Horizontal acceleration, responsive turn-around, and friction
     if (inputState.moveX !== 0) {
       const reversing = this.vx !== 0 && Math.sign(inputState.moveX) !== Math.sign(this.vx);
       const effectiveAccel = reversing ? accel * turnBoost : accel;
@@ -56,14 +64,26 @@ export class Player {
       }
     }
 
-    // Jump when grounded
-    if (inputState.jump && this.grounded) {
-      this.vy = -jumpStrength;
-      this.grounded = false;
+    // Edge-triggered jump buffering (prevents unintended repeated jumps when held)
+    const jumpPressed = inputState.jump && !this.jumpHeld;
+    this.jumpHeld = inputState.jump;
+
+    if (jumpPressed) {
+      this.jumpBufferTimer = jumpBufferDuration;
+    } else if (this.jumpBufferTimer > 0) {
+      this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
     }
 
-    // Gravity
-    this.vy += gravity * dt;
+    // Execute buffered jump when grounded
+    if (this.jumpBufferTimer > 0 && this.grounded) {
+      this.vy = -jumpStrength;
+      this.grounded = false;
+      this.jumpBufferTimer = 0;
+    }
+
+    // Smooth gravity (slightly faster downward arc for crisp landing)
+    const effectiveGravity = this.vy > 0 ? gravity * fallGravityScale : gravity;
+    this.vy = Math.min(maxFallSpeed, this.vy + effectiveGravity * dt);
 
     // Move horizontally & clamp to forge walls
     this.x += this.vx * dt;
@@ -78,6 +98,7 @@ export class Player {
     }
 
     // Move vertically & resolve platform / floor collisions
+    const wasGrounded = this.grounded;
     const prevBottom = this.y + this.height;
     this.y += this.vy * dt;
     this.grounded = false;
@@ -101,6 +122,13 @@ export class Player {
       this.y = bounds.floorY - this.height;
       this.vy = 0;
       this.grounded = true;
+    }
+
+    // Landing detection feedback timer
+    if (this.grounded && !wasGrounded) {
+      this.landTimer = 0.1;
+    } else if (this.landTimer > 0) {
+      this.landTimer = Math.max(0, this.landTimer - dt);
     }
 
     // Animation timer
