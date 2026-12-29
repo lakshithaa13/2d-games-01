@@ -58,6 +58,63 @@ export class MechanicalGyroscope {
     // Central stroboscope rotor
     this.rotorAngle += this.rotorSpeed * dt;
     this.strobePhase += dt * (4 + Math.abs(this.innerVel) * 2);
+
+    // Track active rotation directions for visual feedback
+    this.outerDir = ringInput.outerDir;
+    this.innerDir = ringInput.innerDir;
+  }
+
+  /**
+   * Computes shortest angular difference (in degrees) between outer and inner rings.
+   * Returns { aligned, diffDeg }.
+   */
+  getAlignment() {
+    const step = Math.PI / 2; // 4-way alignment markers
+    let diff = (this.innerAngle - this.outerAngle) % step;
+    if (diff < 0) diff += step;
+    if (diff > step / 2) diff = step - diff;
+    const diffDeg = (diff * 180) / Math.PI;
+    return {
+      aligned: diffDeg <= 12,
+      diffDeg,
+    };
+  }
+
+  /**
+   * Draws subtle directional arc arrows around a ring when the player rotates it.
+   */
+  _drawDirectionIndicator(ctx, radius, dir, color) {
+    if (dir === 0) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+
+    for (let i = 0; i < 2; i++) {
+      const base = i * Math.PI - Math.PI / 4;
+      const start = dir > 0 ? base : base + 0.45;
+      const end = dir > 0 ? base + 0.45 : base;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, Math.min(start, end), Math.max(start, end));
+      ctx.stroke();
+
+      // Arrowhead tip
+      const tipAngle = dir > 0 ? end : start;
+      const tx = Math.cos(tipAngle) * radius;
+      const ty = Math.sin(tipAngle) * radius;
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(tipAngle + (dir > 0 ? Math.PI / 2 : -Math.PI / 2));
+      ctx.beginPath();
+      ctx.moveTo(0, -5);
+      ctx.lineTo(5, 3);
+      ctx.lineTo(-5, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   /**
@@ -70,8 +127,23 @@ export class MechanicalGyroscope {
     const scaleY = Math.max(0.55, Math.cos((tiltY * Math.PI) / 180));
 
     // --- 1. OUTER MECHANICAL RING (Aged Brass) ---
+    const alignment = this.getAlignment();
+
     ctx.save();
     ctx.translate(this.cx, this.cy);
+
+    // Soft golden ring glow when outer & inner rings are aligned
+    if (alignment.aligned) {
+      ctx.strokeStyle = "rgba(243, 210, 122, 0.35)";
+      ctx.lineWidth = 34;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.outerRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Visible rotation direction feedback for outer ring (Q/E)
+    this._drawDirectionIndicator(ctx, this.outerRadius + 22, this.outerDir || 0, "#f3d27a");
+
     ctx.rotate(this.outerAngle);
 
     // Dark recessed shadow under ring
@@ -146,6 +218,10 @@ export class MechanicalGyroscope {
     ctx.save();
     ctx.translate(this.cx + offsetX * 0.45, this.cy + offsetY * 0.45);
     ctx.scale(scaleX, scaleY);
+
+    // Visible rotation direction feedback for inner ring (Z/C)
+    this._drawDirectionIndicator(ctx, this.innerRadius + 16, this.innerDir || 0, "#ff9d42");
+
     ctx.rotate(this.innerAngle);
 
     // Shadow groove

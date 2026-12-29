@@ -218,6 +218,12 @@ export class GyroscopeGame {
     this.hud.tiltX.textContent = `${this.tiltX.toFixed(1)}°`;
     this.hud.tiltY.textContent = `${this.tiltY.toFixed(1)}°`;
     this.hud.stability.textContent = `${stability}%`;
+
+    if (this.hud.alignment && this.gyroscope) {
+      const { aligned, diffDeg } = this.gyroscope.getAlignment();
+      this.hud.alignment.textContent = aligned ? "ALIGNED" : `OFF ${diffDeg.toFixed(0)}°`;
+      this.hud.alignment.style.color = aligned ? "#f3d27a" : "#ff9d42";
+    }
   }
 
   /**

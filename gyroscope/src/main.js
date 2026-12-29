@@ -50,6 +50,7 @@ const hudElements = {
   tiltX: document.getElementById("tiltX"),
   tiltY: document.getElementById("tiltY"),
   stability: document.getElementById("stability"),
+  alignment: document.getElementById("alignmentStatus"),
 };
 const toggleSpinBtn = document.getElementById("toggleSpinBtn");
 const resetBtn = document.getElementById("resetBtn");
