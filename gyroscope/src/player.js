@@ -33,15 +33,18 @@ export class Player {
    * @param {object} bounds - { width, height, floorY, padX }
    */
   update(dt, inputState, platforms, bounds) {
-    const moveSpeed = 240;
-    const accel = 1600;
-    const friction = 1400;
+    const moveSpeed = 260;
+    const accel = 2200;
+    const friction = 1800;
+    const turnBoost = 1.6;
     const gravity = 1150;
     const jumpStrength = 490;
 
-    // Horizontal acceleration & friction
+    // Smooth horizontal acceleration, responsive turn-around, and friction
     if (inputState.moveX !== 0) {
-      this.vx += inputState.moveX * accel * dt;
+      const reversing = this.vx !== 0 && Math.sign(inputState.moveX) !== Math.sign(this.vx);
+      const effectiveAccel = reversing ? accel * turnBoost : accel;
+      this.vx += inputState.moveX * effectiveAccel * dt;
       this.vx = Math.max(-moveSpeed, Math.min(moveSpeed, this.vx));
       this.facing = inputState.moveX > 0 ? 1 : -1;
     } else if (this.vx !== 0) {
