@@ -17,6 +17,7 @@ import {
   getRingProgress,
   drawRingCollectibles,
 } from "./rings.js";
+import { createConveyor, updateConveyor, drawConveyor } from "./conveyor.js";
 
 const THEME = {
   obsidianDeep: "#07080b",
@@ -66,6 +67,7 @@ export class GyroscopeGame {
     this.platforms = createChamberPlatforms();
     this.aetherNodes = createAetherNodes();
     this.ringCollectibles = createRingCollectibles();
+    this.conveyor = createConveyor();
 
     // Main mechanical gyroscope positioned inside the chamber
     this.gyroscope = new MechanicalGyroscope(canvas.width / 2, canvas.height / 2 - 22);
@@ -93,6 +95,7 @@ export class GyroscopeGame {
       this.platforms = createChamberPlatforms();
     this.aetherNodes = createAetherNodes();
     this.ringCollectibles = createRingCollectibles();
+    this.conveyor = createConveyor();
     }
     if (this.player) this.player.reset();
   }
@@ -208,8 +211,8 @@ export class GyroscopeGame {
     this.gyroscope.rotorSpeed = this.rotorSpeed;
     this.gyroscope.update(dt, { outerDir: outerInput, innerDir: innerInput });
 
-    // Update playable character against only currently active platforms
-    const activePlatforms = this.platforms.filter((p) => p.active);
+    // Update playable character against active platforms + conveyor belt
+    const activePlatforms = [...this.platforms.filter((p) => p.active), this.conveyor];
     const moveX =
       (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
       (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
@@ -218,6 +221,7 @@ export class GyroscopeGame {
     updatePlatforms(this.platforms, this.player, dt);
     updateAetherNodes(this.aetherNodes, this.player, dt);
     updateRingCollectibles(this.ringCollectibles, this.player, dt);
+    updateConveyor(this.conveyor, this.player, getAetherProgress(this.aetherNodes).activated, dt);
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -379,6 +383,7 @@ export class GyroscopeGame {
     ctx.restore();
 
     drawPlatforms(ctx, this.platforms);
+    drawConveyor(ctx, this.conveyor);
     drawAetherNodes(ctx, this.aetherNodes);
     drawRingCollectibles(ctx, this.ringCollectibles);
 
