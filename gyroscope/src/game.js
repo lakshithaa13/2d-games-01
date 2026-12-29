@@ -214,14 +214,29 @@ export class GyroscopeGame {
     this.gyroscope.rotorSpeed = this.rotorSpeed;
     this.gyroscope.update(dt, { outerDir: outerInput, innerDir: innerInput });
 
+    // Calculate gyroscope stability (0-100) with a bonus when rings are aligned
+    const tiltMag = Math.hypot(this.tiltX, this.tiltY);
+    const alignment = this.gyroscope.getAlignment();
+    this.stability = Math.max(
+      0,
+      Math.min(100, Math.round(100 - (tiltMag / 45) * 100 + (alignment.aligned ? 10 : 0)))
+    );
+
+    // Subtle oscillating forge wind influence (gentler when rings are aligned)
+    const windBase = Math.sin(this.time * 0.7) * 85;
+    this.windForce = alignment.aligned ? windBase * 0.45 : windBase;
+
     // Update playable character against active platforms + conveyor belt
     const activePlatforms = [...this.platforms.filter((p) => p.active), this.conveyor];
     const moveX =
       (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
       (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
     const jump = keys.has("KeyW") || keys.has("ArrowUp") || keys.has("Space");
-    this.player.update(dt, { moveX, jump }, activePlatforms, this.bounds);
-    updatePlatforms(this.platforms, this.player, dt);
+    this.player.update(dt, { moveX, jump, windForce: this.windForce }, activePlatforms, this.bounds);
+
+    // Unstable platforms react faster when overall gyroscope stability drops
+    const stabilityDt = this.stability < 60 ? dt * 1.4 : dt;
+    updatePlatforms(this.platforms, this.player, stabilityDt);
     updateAetherNodes(this.aetherNodes, this.player, dt);
     updateRingCollectibles(this.ringCollectibles, this.player, dt);
     updateConveyor(this.conveyor, this.player, getAetherProgress(this.aetherNodes).activated, dt);
@@ -241,8 +256,7 @@ export class GyroscopeGame {
   }
 
   updateHUD() {
-    const tiltMag = Math.hypot(this.tiltX, this.tiltY);
-    const stability = Math.max(0, Math.round(100 - (tiltMag / 45) * 100));
+    const stability = this.stability ?? 100;
 
     this.hud.tiltX.textContent = `${this.tiltX.toFixed(1)}°`;
     this.hud.tiltY.textContent = `${this.tiltY.toFixed(1)}°`;

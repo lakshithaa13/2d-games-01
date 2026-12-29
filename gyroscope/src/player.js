@@ -33,7 +33,7 @@ export class Player {
   /**
    * Updates player physics, animation state, and resolves collisions.
    * @param {number} dt - Delta time in seconds.
-   * @param {object} inputState - { moveX, jump }
+   * @param {object} inputState - { moveX, jump, windForce = 0 }
    * @param {Array} platforms - Solid rectangular platforms { x, y, w, h }
    * @param {object} bounds - { width, height, floorY, padX }
    */
@@ -62,6 +62,13 @@ export class Player {
       } else {
         this.vx -= Math.sign(this.vx) * decel;
       }
+    }
+
+    // Apply gentle forge wind influence (stronger when airborne, easy to counter)
+    const wind = inputState.windForce || 0;
+    if (wind !== 0) {
+      const windScale = this.grounded ? 0.35 : 0.85;
+      this.vx = Math.max(-moveSpeed, Math.min(moveSpeed, this.vx + wind * windScale * dt));
     }
 
     // Edge-triggered jump buffering (prevents unintended repeated jumps when held)
