@@ -4,6 +4,7 @@
  */
 import { Player } from "./player.js";
 import { MechanicalGyroscope } from "./gyroscope.js";
+import { createChamberPlatforms, updatePlatforms, drawPlatforms } from "./platforms.js";
 
 const THEME = {
   obsidianDeep: "#07080b",
@@ -50,11 +51,7 @@ export class GyroscopeGame {
       padX: 34,
     };
 
-    this.platforms = [
-      { x: 110, y: 405, w: 150, h: 16 },
-      { x: 325, y: 345, w: 150, h: 16 },
-      { x: 540, y: 405, w: 150, h: 16 },
-    ];
+    this.platforms = createChamberPlatforms();
 
     // Main mechanical gyroscope positioned inside the chamber
     this.gyroscope = new MechanicalGyroscope(canvas.width / 2, canvas.height / 2 - 22);
@@ -76,6 +73,10 @@ export class GyroscopeGame {
     if (this.gyroscope) {
       this.gyroscope.reset();
       this.gyroscope.rotorSpeed = this.rotorSpeed;
+    }
+    // Reset unstable platforms on chamber reset
+    if (this.platforms) {
+      this.platforms = createChamberPlatforms();
     }
     if (this.player) this.player.reset();
   }
@@ -191,12 +192,14 @@ export class GyroscopeGame {
     this.gyroscope.rotorSpeed = this.rotorSpeed;
     this.gyroscope.update(dt, { outerDir: outerInput, innerDir: innerInput });
 
-    // Update playable character
+    // Update playable character against only currently active platforms
+    const activePlatforms = this.platforms.filter((p) => p.active);
     const moveX =
       (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
       (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
     const jump = keys.has("KeyW") || keys.has("ArrowUp") || keys.has("Space");
-    this.player.update(dt, { moveX, jump }, this.platforms, this.bounds);
+    this.player.update(dt, { moveX, jump }, activePlatforms, this.bounds);
+    updatePlatforms(this.platforms, this.player, dt);
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -337,34 +340,15 @@ export class GyroscopeGame {
     // 5. Main Mechanical Gyroscope (outer brass ring, inner dark-metal/copper ring, stroboscope core)
     this.gyroscope.draw(ctx, this.tiltX, this.tiltY);
 
-    // 8b. Solid Forge Floor & Brass Platforms
+    // 8b. Solid Forge Floor & Metallic Mechanical Platforms
     ctx.save();
     ctx.fillStyle = "#181a22";
     ctx.fillRect(0, this.bounds.floorY, w, h - this.bounds.floorY);
     ctx.fillStyle = THEME.brassMid;
     ctx.fillRect(0, this.bounds.floorY, w, 4);
-
-    for (const p of this.platforms) {
-      const pGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
-      pGrad.addColorStop(0, THEME.brassHighlight);
-      pGrad.addColorStop(0.35, THEME.brassMid);
-      pGrad.addColorStop(1, THEME.brassDark);
-      ctx.fillStyle = pGrad;
-      ctx.strokeStyle = "#1b1307";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(p.x, p.y, p.w, p.h, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      // Platform rivets
-      ctx.fillStyle = "#2b1d09";
-      ctx.beginPath();
-      ctx.arc(p.x + 10, p.y + p.h / 2, 2.2, 0, Math.PI * 2);
-      ctx.arc(p.x + p.w - 10, p.y + p.h / 2, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
     ctx.restore();
+
+    drawPlatforms(ctx, this.platforms);
 
     // 8c. Main Playable Clockwork Automaton
     this.player.draw(ctx);
