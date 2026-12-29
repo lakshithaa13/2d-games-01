@@ -104,15 +104,21 @@
     <!-- 4. CONTROLS SCREEN -->
     <section id="controlsScreen" class="screen hidden" aria-label="Controls">
       <div class="panel-card sub-card">
-        <h2 class="screen-title">Controls</h2>
+        <h2 class="screen-title">Keyboard Controls</h2>
+        <p class="screen-text">All keys for moving, rotating rings, switching chambers, and quick actions.</p>
         <div class="control-grid">
-          <div class="control-row"><kbd>Arrow Keys</kbd><span>Tilt gyroscope rings</span></div>
-          <div class="control-row"><kbd>W A S D</kbd><span>Alternate tilt controls</span></div>
-          <div class="control-row"><kbd>Mouse / Touch Drag</kbd><span>Manual smooth torque</span></div>
-          <div class="control-row"><kbd>Space</kbd><span>Pause / Resume game</span></div>
-          <div class="control-row"><kbd>R</kbd><span>Reset gyroscope balance</span></div>
+          <div class="control-row"><kbd>A / D</kbd><span>or <kbd>← / →</kbd> — Move left &amp; right</span></div>
+          <div class="control-row"><kbd>W / ↑ / Space</kbd><span>Move up / Jump</span></div>
+          <div class="control-row"><kbd>Q / E</kbd><span>Rotate outer brass ring</span></div>
+          <div class="control-row"><kbd>Z / C</kbd><span>Rotate inner copper ring</span></div>
+          <div class="control-row"><kbd>1 – 5</kbd><span>Select unlocked chamber</span></div>
+          <div class="control-row"><kbd>H</kbd><span>Return to Home menu</span></div>
+          <div class="control-row"><kbd>P</kbd><span>Pause / Resume game</span></div>
+          <div class="control-row"><kbd>R</kbd><span>Reset current chamber</span></div>
+          <div class="control-row"><kbd>M</kbd><span>Mute / Unmute audio</span></div>
         </div>
         <div class="screen-actions">
+          <button class="btn btn-primary" data-nav="briefingScreen" type="button">Go to Briefing</button>
           <button class="btn btn-outline" data-nav="homeScreen" type="button">Back to Home</button>
         </div>
       </div>
@@ -197,6 +203,17 @@
           <button id="homeBtn" class="btn btn-outline" type="button">Home</button>
         </div>
       </footer>
+      <div class="ingame-controls-bar" aria-label="Quick controls">
+        <span><kbd>A/D</kbd> Move</span>
+        <span><kbd>W/Space</kbd> Up/Jump</span>
+        <span><kbd>Q/E</kbd> Outer</span>
+        <span><kbd>Z/C</kbd> Inner</span>
+        <span><kbd>1–5</kbd> Chamber</span>
+        <span><kbd>H</kbd> Home</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>R</kbd> Reset</span>
+        <span><kbd>M</kbd> Mute</span>
+      </div>
     </section>
   </div>
 

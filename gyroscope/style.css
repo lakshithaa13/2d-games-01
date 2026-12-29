@@ -398,6 +398,30 @@ canvas:active {
   gap: 0.5rem;
 }
 
+.ingame-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem 0.9rem;
+  padding: 0.55rem 0.9rem;
+  background: rgba(10, 12, 18, 0.8);
+  border: 1px solid rgba(156, 111, 38, 0.35);
+  border-radius: 9px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ingame-controls-bar kbd {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: #1b1e27;
+  color: var(--brass-highlight);
+  border: 1px solid var(--brass-dark);
+  border-radius: 4px;
+  padding: 0.1rem 0.38rem;
+  font-size: 0.74rem;
+  margin-right: 0.2rem;
+}
+
 /* BUTTONS */
 .btn {
   border-radius: 7px;

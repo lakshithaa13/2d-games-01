@@ -136,14 +136,33 @@ homeBtn.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (event) => {
-  if (!inGame) return;
-  if (event.code === "KeyR") {
-    game.reset();
+  const code = event.code;
+
+  // Chamber quick-select shortcuts (1-3 unlocked currently)
+  if (code === "Digit1" || code === "Digit2" || code === "Digit3") {
+    const map = { Digit1: "crucible", Digit2: "pendulum", Digit3: "ember" };
+    selectedChamberKey = map[code];
+    document.querySelectorAll(".chamber-card").forEach((c) => {
+      c.classList.toggle("selected", c.getAttribute("data-chamber") === selectedChamberKey);
+    });
+    updateBriefingText();
+    return;
   }
-  if (event.code === "Space") {
-    event.preventDefault();
-    const isPaused = game.togglePause();
-    toggleSpinBtn.textContent = isPaused ? "Resume" : "Pause";
+
+  if (!inGame) return;
+
+  if (code === "KeyR") {
+    game.reset();
+  } else if (code === "KeyP" || code === "Space") {
+    if (code === "KeyP") {
+      const isPaused = game.togglePause();
+      toggleSpinBtn.textContent = isPaused ? "Resume" : "Pause";
+    }
+  } else if (code === "KeyH") {
+    showScreen("homeScreen");
+  } else if (code === "KeyM") {
+    // Mute toggle placeholder for future Web Audio support
+    activeChamberLabel.title = "Audio mute toggled (M)";
   }
 });
 
