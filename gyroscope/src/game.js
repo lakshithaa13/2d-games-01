@@ -95,6 +95,15 @@ export class GyroscopeGame {
         { x: 548, y: 424, w: 200, h: 16, state: "stable", timer: 0, active: true },
       ];
     }
+    if (this.chamberId === "unstable") {
+      // Chamber 4: "The Unstable Forge" — mostly unstable platforms with a stable center anchor
+      return [
+        { x: 64, y: 422, w: 145, h: 16, state: "unstable", timer: 0, active: true },
+        { x: 256, y: 368, w: 130, h: 16, state: "stable", timer: 0, active: true },
+        { x: 432, y: 318, w: 140, h: 16, state: "unstable", timer: 0, active: true },
+        { x: 608, y: 382, w: 130, h: 16, state: "unstable", timer: 0, active: true },
+      ];
+    }
     return createChamberPlatforms();
   }
 
@@ -117,6 +126,10 @@ export class GyroscopeGame {
       this.ringCollectibles = createRingCollectibles();
       this.conveyor = createConveyor();
       this.hazards = createHazards();
+      // Chamber 4 uses reduced, well-telegraphed obstacles (1 gear + 1 piston)
+      if (this.chamberId === "unstable") {
+        this.hazards.gears = [this.hazards.gears[0]];
+      }
     }
     if (this.player) this.player.reset();
   }
@@ -433,7 +446,8 @@ export class GyroscopeGame {
     if (
       this.chamberId === "crucible" ||
       this.chamberId === "pendulum" ||
-      this.chamberId === "ember"
+      this.chamberId === "ember" ||
+      this.chamberId === "unstable"
     ) {
       const aetherProgress = getAetherProgress(this.aetherNodes);
       const aetherDone = aetherProgress.remaining === 0;
@@ -471,7 +485,7 @@ export class GyroscopeGame {
           stepText = "CHAMBER 2 COMPLETE — Reversed Chamber!";
           stepColor = "#f3d27a";
         }
-      } else {
+      } else if (this.chamberId === "ember") {
         const windDirLabel = (this.windForce || 0) >= 0 ? "WIND ►" : "◄ WIND";
         stepText = `STEP 1/2 (${windDirLabel}): Align Rings (Q/E & Z/C)`;
         stepColor = "#7dd3fc";
@@ -480,6 +494,16 @@ export class GyroscopeGame {
           stepColor = "#f3d27a";
         } else if (aetherDone && aligned) {
           stepText = "CHAMBER 3 COMPLETE — Turbulent Winds!";
+          stepColor = "#f3d27a";
+        }
+      } else {
+        stepText = "STEP 1/2: Align Rings (Q/E & Z/C) to stabilize forge";
+        stepColor = "#ff9d42";
+        if (aligned && !aetherDone) {
+          stepText = "STEP 2/2: Activate all 4 Aether Nodes";
+          stepColor = "#7dd3fc";
+        } else if (aetherDone && aligned) {
+          stepText = "CHAMBER 4 COMPLETE — The Unstable Forge!";
           stepColor = "#f3d27a";
         }
       }

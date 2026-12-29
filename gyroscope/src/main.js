@@ -22,6 +22,11 @@ const CHAMBERS = {
     desc: "Strong forge drafts sweep across the chamber. Align the gyroscope rings to calm the winds and activate all Aether nodes.",
     speed: 7.4,
   },
+  unstable: {
+    name: "IV. The Unstable Forge",
+    desc: "Shaking iron platforms require steady balance. Align the gyroscope rings to stabilize them and activate all Aether nodes.",
+    speed: 7.0,
+  },
 };
 
 let selectedChamberKey = "crucible";
@@ -142,9 +147,14 @@ homeBtn.addEventListener("click", () => {
 window.addEventListener("keydown", (event) => {
   const code = event.code;
 
-  // Chamber quick-select shortcuts (1-3 unlocked currently)
-  if (code === "Digit1" || code === "Digit2" || code === "Digit3") {
-    const map = { Digit1: "crucible", Digit2: "pendulum", Digit3: "ember" };
+  // Chamber quick-select shortcuts (1-4 unlocked currently)
+  if (code === "Digit1" || code === "Digit2" || code === "Digit3" || code === "Digit4") {
+    const map = {
+      Digit1: "crucible",
+      Digit2: "pendulum",
+      Digit3: "ember",
+      Digit4: "unstable",
+    };
     selectedChamberKey = map[code];
     document.querySelectorAll(".chamber-card").forEach((c) => {
       c.classList.toggle("selected", c.getAttribute("data-chamber") === selectedChamberKey);
