@@ -18,6 +18,7 @@ import {
   drawRingCollectibles,
 } from "./rings.js";
 import { createConveyor, updateConveyor, drawConveyor } from "./conveyor.js";
+import { createHazards, updateHazards, drawHazards } from "./hazards.js";
 
 const THEME = {
   obsidianDeep: "#07080b",
@@ -68,6 +69,7 @@ export class GyroscopeGame {
     this.aetherNodes = createAetherNodes();
     this.ringCollectibles = createRingCollectibles();
     this.conveyor = createConveyor();
+    this.hazards = createHazards();
 
     // Main mechanical gyroscope positioned inside the chamber
     this.gyroscope = new MechanicalGyroscope(canvas.width / 2, canvas.height / 2 - 22);
@@ -96,6 +98,7 @@ export class GyroscopeGame {
     this.aetherNodes = createAetherNodes();
     this.ringCollectibles = createRingCollectibles();
     this.conveyor = createConveyor();
+    this.hazards = createHazards();
     }
     if (this.player) this.player.reset();
   }
@@ -222,6 +225,7 @@ export class GyroscopeGame {
     updateAetherNodes(this.aetherNodes, this.player, dt);
     updateRingCollectibles(this.ringCollectibles, this.player, dt);
     updateConveyor(this.conveyor, this.player, getAetherProgress(this.aetherNodes).activated, dt);
+    updateHazards(this.hazards, this.player, dt);
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -386,6 +390,7 @@ export class GyroscopeGame {
     drawConveyor(ctx, this.conveyor);
     drawAetherNodes(ctx, this.aetherNodes);
     drawRingCollectibles(ctx, this.ringCollectibles);
+    drawHazards(ctx, this.hazards);
 
     // 8c. Main Playable Clockwork Automaton
     this.player.draw(ctx);
