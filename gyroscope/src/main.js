@@ -174,7 +174,7 @@ function loop(now) {
   lastTime = now;
 
   if (inGame) {
-    game.update(dt, input.getTiltInput());
+    game.update(dt, input.getTiltInput(), input.keys);
     game.draw();
   }
 

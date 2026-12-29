@@ -2,6 +2,8 @@
  * game.js
  * Core 2D Gyroscope simulation and steampunk forge rendering system.
  */
+import { Player } from "./player.js";
+
 const THEME = {
   obsidianDeep: "#07080b",
   obsidian: "#101218",
@@ -39,6 +41,23 @@ export class GyroscopeGame {
       { x: 98, y: 462, radius: 58, teeth: 12, speed: 0.2, alpha: 0.24, dir: -1 },
     ];
 
+    // Forge floor and elevated brass platforms
+    this.bounds = {
+      width: canvas.width,
+      height: canvas.height,
+      floorY: canvas.height - 46,
+      padX: 34,
+    };
+
+    this.platforms = [
+      { x: 110, y: 405, w: 150, h: 16 },
+      { x: 325, y: 345, w: 150, h: 16 },
+      { x: 540, y: 405, w: 150, h: 16 },
+    ];
+
+    // Main playable Clockwork Automaton character
+    this.player = new Player(canvas.width / 2 - 15, this.bounds.floorY - 44);
+
     this.reset();
   }
 
@@ -50,6 +69,7 @@ export class GyroscopeGame {
     this.rotorAngle = 0;
     this.rotorSpeed = 5.2;
     this.outerAngle = 0;
+    if (this.player) this.player.reset();
   }
 
   togglePause() {
@@ -130,19 +150,23 @@ export class GyroscopeGame {
   }
 
   /**
-   * Updates game physics and ambient forge effects.
+   * Updates game physics, player movement/collisions, and ambient forge effects.
    */
-  update(dt, input) {
+  update(dt, input, keys = new Set()) {
     if (this.paused) return;
 
     this.time += dt;
+
+    // Optional Q/E and Z/C ring rotation input
+    const outerInput = (keys.has("KeyE") ? 1 : 0) - (keys.has("KeyQ") ? 1 : 0);
+    const innerInput = (keys.has("KeyC") ? 1 : 0) - (keys.has("KeyZ") ? 1 : 0);
 
     const torque = 95;
     const damping = 3.2;
     const springBack = 1.8;
     const maxTilt = 45;
 
-    this.velX += (input.x * torque - this.tiltX * springBack) * dt;
+    this.velX += ((input.x + innerInput * 0.8) * torque - this.tiltX * springBack) * dt;
     this.velY += (input.y * torque - this.tiltY * springBack) * dt;
 
     const dampFactor = Math.exp(-damping * dt);
@@ -152,8 +176,15 @@ export class GyroscopeGame {
     this.tiltX = Math.max(-maxTilt, Math.min(maxTilt, this.tiltX + this.velX * dt));
     this.tiltY = Math.max(-maxTilt, Math.min(maxTilt, this.tiltY + this.velY * dt));
 
-    this.rotorAngle += this.rotorSpeed * dt;
-    this.outerAngle += 0.25 * dt;
+    this.rotorAngle += (this.rotorSpeed + innerInput * 3.5) * dt;
+    this.outerAngle += (0.25 + outerInput * 1.4) * dt;
+
+    // Update playable character
+    const moveX =
+      (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
+      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+    const jump = keys.has("KeyW") || keys.has("ArrowUp") || keys.has("Space");
+    this.player.update(dt, { moveX, jump }, this.platforms, this.bounds);
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -406,6 +437,38 @@ export class GyroscopeGame {
     ctx.fill();
 
     ctx.restore();
+
+    // 8b. Solid Forge Floor & Brass Platforms
+    ctx.save();
+    ctx.fillStyle = "#181a22";
+    ctx.fillRect(0, this.bounds.floorY, w, h - this.bounds.floorY);
+    ctx.fillStyle = THEME.brassMid;
+    ctx.fillRect(0, this.bounds.floorY, w, 4);
+
+    for (const p of this.platforms) {
+      const pGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+      pGrad.addColorStop(0, THEME.brassHighlight);
+      pGrad.addColorStop(0.35, THEME.brassMid);
+      pGrad.addColorStop(1, THEME.brassDark);
+      ctx.fillStyle = pGrad;
+      ctx.strokeStyle = "#1b1307";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Platform rivets
+      ctx.fillStyle = "#2b1d09";
+      ctx.beginPath();
+      ctx.arc(p.x + 10, p.y + p.h / 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(p.x + p.w - 10, p.y + p.h / 2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 8c. Main Playable Clockwork Automaton
+    this.player.draw(ctx);
 
     // 9. Pause overlay
     if (this.paused) {
