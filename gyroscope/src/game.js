@@ -11,6 +11,12 @@ import {
   getAetherProgress,
   drawAetherNodes,
 } from "./aether.js";
+import {
+  createRingCollectibles,
+  updateRingCollectibles,
+  getRingProgress,
+  drawRingCollectibles,
+} from "./rings.js";
 
 const THEME = {
   obsidianDeep: "#07080b",
@@ -59,6 +65,7 @@ export class GyroscopeGame {
 
     this.platforms = createChamberPlatforms();
     this.aetherNodes = createAetherNodes();
+    this.ringCollectibles = createRingCollectibles();
 
     // Main mechanical gyroscope positioned inside the chamber
     this.gyroscope = new MechanicalGyroscope(canvas.width / 2, canvas.height / 2 - 22);
@@ -85,6 +92,7 @@ export class GyroscopeGame {
     if (this.platforms) {
       this.platforms = createChamberPlatforms();
     this.aetherNodes = createAetherNodes();
+    this.ringCollectibles = createRingCollectibles();
     }
     if (this.player) this.player.reset();
   }
@@ -209,6 +217,7 @@ export class GyroscopeGame {
     this.player.update(dt, { moveX, jump }, activePlatforms, this.bounds);
     updatePlatforms(this.platforms, this.player, dt);
     updateAetherNodes(this.aetherNodes, this.player, dt);
+    updateRingCollectibles(this.ringCollectibles, this.player, dt);
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -241,6 +250,12 @@ export class GyroscopeGame {
       const { activated, total } = getAetherProgress(this.aetherNodes);
       this.hud.aether.textContent = `${activated}/${total}`;
       this.hud.aether.style.color = activated === total ? "#f3d27a" : "#7dd3fc";
+    }
+
+    if (this.hud.rings && this.ringCollectibles) {
+      const rp = getRingProgress(this.ringCollectibles);
+      this.hud.rings.textContent = `O ${rp.outerCollected}/${rp.outerTotal} · I ${rp.innerCollected}/${rp.innerTotal}`;
+      this.hud.rings.style.color = rp.totalCollected === rp.total ? "#f3d27a" : "#efe3c6";
     }
   }
 
@@ -365,6 +380,7 @@ export class GyroscopeGame {
 
     drawPlatforms(ctx, this.platforms);
     drawAetherNodes(ctx, this.aetherNodes);
+    drawRingCollectibles(ctx, this.ringCollectibles);
 
     // 8c. Main Playable Clockwork Automaton
     this.player.draw(ctx);
