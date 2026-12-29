@@ -51,6 +51,7 @@ const hudElements = {
   tiltY: document.getElementById("tiltY"),
   stability: document.getElementById("stability"),
   alignment: document.getElementById("alignmentStatus"),
+  aether: document.getElementById("aetherProgress"),
 };
 const toggleSpinBtn = document.getElementById("toggleSpinBtn");
 const resetBtn = document.getElementById("resetBtn");

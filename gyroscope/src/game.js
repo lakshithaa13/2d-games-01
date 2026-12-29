@@ -5,6 +5,12 @@
 import { Player } from "./player.js";
 import { MechanicalGyroscope } from "./gyroscope.js";
 import { createChamberPlatforms, updatePlatforms, drawPlatforms } from "./platforms.js";
+import {
+  createAetherNodes,
+  updateAetherNodes,
+  getAetherProgress,
+  drawAetherNodes,
+} from "./aether.js";
 
 const THEME = {
   obsidianDeep: "#07080b",
@@ -52,6 +58,7 @@ export class GyroscopeGame {
     };
 
     this.platforms = createChamberPlatforms();
+    this.aetherNodes = createAetherNodes();
 
     // Main mechanical gyroscope positioned inside the chamber
     this.gyroscope = new MechanicalGyroscope(canvas.width / 2, canvas.height / 2 - 22);
@@ -77,6 +84,7 @@ export class GyroscopeGame {
     // Reset unstable platforms on chamber reset
     if (this.platforms) {
       this.platforms = createChamberPlatforms();
+    this.aetherNodes = createAetherNodes();
     }
     if (this.player) this.player.reset();
   }
@@ -200,6 +208,7 @@ export class GyroscopeGame {
     const jump = keys.has("KeyW") || keys.has("ArrowUp") || keys.has("Space");
     this.player.update(dt, { moveX, jump }, activePlatforms, this.bounds);
     updatePlatforms(this.platforms, this.player, dt);
+    updateAetherNodes(this.aetherNodes, this.player, dt);
 
     // Drift forge embers gently upward
     for (const ember of this.embers) {
@@ -226,6 +235,12 @@ export class GyroscopeGame {
       const { aligned, diffDeg } = this.gyroscope.getAlignment();
       this.hud.alignment.textContent = aligned ? "ALIGNED" : `OFF ${diffDeg.toFixed(0)}°`;
       this.hud.alignment.style.color = aligned ? "#f3d27a" : "#ff9d42";
+    }
+
+    if (this.hud.aether && this.aetherNodes) {
+      const { activated, total } = getAetherProgress(this.aetherNodes);
+      this.hud.aether.textContent = `${activated}/${total}`;
+      this.hud.aether.style.color = activated === total ? "#f3d27a" : "#7dd3fc";
     }
   }
 
@@ -349,6 +364,7 @@ export class GyroscopeGame {
     ctx.restore();
 
     drawPlatforms(ctx, this.platforms);
+    drawAetherNodes(ctx, this.aetherNodes);
 
     // 8c. Main Playable Clockwork Automaton
     this.player.draw(ctx);
