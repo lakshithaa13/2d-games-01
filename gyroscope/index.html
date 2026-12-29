@@ -8,9 +8,9 @@
 </head>
 <body>
   <div class="app">
-    <!-- HOME PAGE -->
-    <section id="homeScreen" class="home-screen" aria-label="GYROFORGE Home Page">
-      <div class="home-card">
+    <!-- 1. HOME SCREEN -->
+    <section id="homeScreen" class="screen" aria-label="GYROFORGE Home Page">
+      <div class="panel-card home-card">
         <div class="home-emblem" aria-hidden="true">⚙</div>
         <h1 class="home-title">GYROFORGE</h1>
         <p class="home-intro">
@@ -32,11 +32,120 @@
       </div>
     </section>
 
-    <!-- GAME SCREEN -->
+    <!-- 2. CHAMBER BRIEFING SCREEN -->
+    <section id="briefingScreen" class="screen hidden" aria-label="Chamber Briefing">
+      <div class="panel-card sub-card">
+        <h2 class="screen-title">Chamber Briefing</h2>
+        <p id="briefingChamberName" class="briefing-name">I. Obsidian Crucible</p>
+        <p id="briefingChamberDesc" class="screen-text">
+          Stabilize the ancient brass gyroscope inside the central forge. Counter subtle drift and keep the molten core centered.
+        </p>
+        <div class="info-box">
+          <strong>Objective:</strong> Maintain core stability above 0% and master your tilt inertia.
+        </div>
+        <div class="screen-actions">
+          <button id="launchChamberBtn" class="btn btn-primary" type="button">Launch Chamber</button>
+          <button class="btn btn-outline" data-nav="homeScreen" type="button">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INSTRUCTIONS SCREEN (How to Play) -->
+    <section id="instructionsScreen" class="screen hidden" aria-label="Instructions">
+      <div class="panel-card sub-card">
+        <h2 class="screen-title">How to Play</h2>
+        <ul class="screen-list">
+          <li>Keep the spinning brass rotor centered inside the obsidian forge rings.</li>
+          <li>Apply gentle counter-torque to cancel out momentum and drift.</li>
+          <li>Watch the <strong>Stability</strong> meter — larger tilt angles reduce stability.</li>
+          <li>Use <strong>Pause</strong> or <strong>Space</strong> to freeze the simulation at any time.</li>
+          <li>Use <strong>Reset</strong> or <strong>R</strong> to re-center the gyroscope instantly.</li>
+        </ul>
+        <div class="screen-actions">
+          <button class="btn btn-primary" data-nav="briefingScreen" type="button">Go to Briefing</button>
+          <button class="btn btn-outline" data-nav="homeScreen" type="button">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONTROLS SCREEN -->
+    <section id="controlsScreen" class="screen hidden" aria-label="Controls">
+      <div class="panel-card sub-card">
+        <h2 class="screen-title">Controls</h2>
+        <div class="control-grid">
+          <div class="control-row"><kbd>Arrow Keys</kbd><span>Tilt gyroscope rings</span></div>
+          <div class="control-row"><kbd>W A S D</kbd><span>Alternate tilt controls</span></div>
+          <div class="control-row"><kbd>Mouse / Touch Drag</kbd><span>Manual smooth torque</span></div>
+          <div class="control-row"><kbd>Space</kbd><span>Pause / Resume game</span></div>
+          <div class="control-row"><kbd>R</kbd><span>Reset gyroscope balance</span></div>
+        </div>
+        <div class="screen-actions">
+          <button class="btn btn-outline" data-nav="homeScreen" type="button">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CHAMBER SELECTION SCREEN -->
+    <section id="chambersScreen" class="screen hidden" aria-label="Chamber Selection">
+      <div class="panel-card sub-card">
+        <h2 class="screen-title">Chamber Selection</h2>
+        <div class="chamber-grid">
+          <button class="chamber-card selected" data-chamber="crucible" type="button">
+            <strong>I. Obsidian Crucible</strong>
+            <span>Calibration chamber — steady forge drift.</span>
+          </button>
+          <button class="chamber-card" data-chamber="pendulum" type="button">
+            <strong>II. Brass Pendulum</strong>
+            <span>Faster rotor speed — sharper momentum.</span>
+          </button>
+          <button class="chamber-card" data-chamber="ember" type="button">
+            <strong>III. Ember Core</strong>
+            <span>High-heat chamber — intense core spin.</span>
+          </button>
+        </div>
+        <div class="screen-actions">
+          <button class="btn btn-primary" data-nav="briefingScreen" type="button">Chamber Briefing</button>
+          <button class="btn btn-outline" data-nav="homeScreen" type="button">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SETTINGS SCREEN -->
+    <section id="settingsScreen" class="screen hidden" aria-label="Settings">
+      <div class="panel-card sub-card">
+        <h2 class="screen-title">Settings</h2>
+        <div class="setting-row">
+          <label for="rotorSpeedSelect">Rotor Speed</label>
+          <select id="rotorSpeedSelect" class="brass-select">
+            <option value="3.5">Slow</option>
+            <option value="5.2" selected>Standard</option>
+            <option value="8.0">High</option>
+          </select>
+        </div>
+        <div class="screen-actions">
+          <button class="btn btn-outline" data-nav="homeScreen" type="button">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. EXIT SCREEN -->
+    <section id="exitScreen" class="screen hidden" aria-label="Exit Gyroforge">
+      <div class="panel-card sub-card">
+        <h2 class="screen-title">Exit Gyroforge</h2>
+        <p class="screen-text">
+          The forge cools to embers. You may close this browser tab whenever you are ready, or return to the main menu.
+        </p>
+        <div class="screen-actions">
+          <button class="btn btn-primary" data-nav="homeScreen" type="button">Return to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. GAME SCREEN -->
     <section id="gameScreen" class="game-screen hidden" aria-label="GYROFORGE Game View">
       <header class="header">
         <h1>GYROFORGE</h1>
-        <p class="subtitle">Balance the clockwork core inside the obsidian forge — Arrow Keys, WASD, or Drag</p>
+        <p id="activeChamberLabel" class="subtitle">I. Obsidian Crucible — Arrow Keys, WASD, or Drag</p>
       </header>
 
       <main class="canvas-wrapper">
@@ -56,17 +165,6 @@
         </div>
       </footer>
     </section>
-  </div>
-
-  <!-- MODAL OVERLAY -->
-  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
-      <h2 id="modalTitle" class="modal-title">Title</h2>
-      <div id="modalBody" class="modal-body"></div>
-      <div class="modal-footer">
-        <button id="modalCloseBtn" class="btn btn-primary" type="button">Close</button>
-      </div>
-    </div>
   </div>
 
   <script type="module" src="src/main.js"></script>

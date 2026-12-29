@@ -1,23 +1,50 @@
 /**
  * main.js
- * Entry point: manages the GYROFORGE Home Page, modals, canvas, and main loop.
+ * Entry point: manages full GYROFORGE screen navigation, canvas, and main loop.
  */
 import { GyroscopeGame } from "./game.js";
 import { InputHandler } from "./input.js";
 
-// Screens
-const homeScreen = document.getElementById("homeScreen");
-const gameScreen = document.getElementById("gameScreen");
+// Chamber definitions
+const CHAMBERS = {
+  crucible: {
+    name: "I. Obsidian Crucible",
+    desc: "Stabilize the ancient brass gyroscope inside the central forge. Counter subtle drift and keep the molten core centered.",
+    speed: 5.2,
+  },
+  pendulum: {
+    name: "II. Brass Pendulum",
+    desc: "Twin brass gears accelerate the forge floor. React quickly to maintain control as rotor momentum increases.",
+    speed: 6.8,
+  },
+  ember: {
+    name: "III. Ember Core",
+    desc: "The crucible glows white-hot. Master the high-speed spinning core under intense forge energy.",
+    speed: 8.6,
+  },
+};
 
-// Home page buttons
-const playBtn = document.getElementById("playBtn");
-const howToPlayBtn = document.getElementById("howToPlayBtn");
-const controlsBtn = document.getElementById("controlsBtn");
-const chambersBtn = document.getElementById("chambersBtn");
-const settingsBtn = document.getElementById("settingsBtn");
-const exitBtn = document.getElementById("exitBtn");
+let selectedChamberKey = "crucible";
+let inGame = false;
 
-// Game screen elements
+// Screen map
+const screens = {
+  homeScreen: document.getElementById("homeScreen"),
+  briefingScreen: document.getElementById("briefingScreen"),
+  instructionsScreen: document.getElementById("instructionsScreen"),
+  controlsScreen: document.getElementById("controlsScreen"),
+  chambersScreen: document.getElementById("chambersScreen"),
+  settingsScreen: document.getElementById("settingsScreen"),
+  exitScreen: document.getElementById("exitScreen"),
+  gameScreen: document.getElementById("gameScreen"),
+};
+
+// Briefing & header labels
+const briefingChamberName = document.getElementById("briefingChamberName");
+const briefingChamberDesc = document.getElementById("briefingChamberDesc");
+const activeChamberLabel = document.getElementById("activeChamberLabel");
+
+// Game elements
 const canvas = document.getElementById("gameCanvas");
 const hudElements = {
   tiltX: document.getElementById("tiltX"),
@@ -27,114 +54,74 @@ const hudElements = {
 const toggleSpinBtn = document.getElementById("toggleSpinBtn");
 const resetBtn = document.getElementById("resetBtn");
 const homeBtn = document.getElementById("homeBtn");
+const rotorSpeedSelect = document.getElementById("rotorSpeedSelect");
 
-// Modal elements
-const modalBackdrop = document.getElementById("modalBackdrop");
-const modalTitle = document.getElementById("modalTitle");
-const modalBody = document.getElementById("modalBody");
-const modalCloseBtn = document.getElementById("modalCloseBtn");
-
-// Initialize systems
 const input = new InputHandler(canvas);
 const game = new GyroscopeGame(canvas, hudElements);
-let inGame = false;
 
-function showModal(title, htmlContent) {
-  modalTitle.textContent = title;
-  modalBody.innerHTML = htmlContent;
-  modalBackdrop.classList.remove("hidden");
+function showScreen(screenId) {
+  inGame = screenId === "gameScreen";
+  Object.entries(screens).forEach(([id, el]) => {
+    el.classList.toggle("hidden", id !== screenId);
+  });
 }
 
-function closeModal() {
-  modalBackdrop.classList.add("hidden");
+function updateBriefingText() {
+  const chamber = CHAMBERS[selectedChamberKey];
+  briefingChamberName.textContent = chamber.name;
+  briefingChamberDesc.textContent = chamber.desc;
+  activeChamberLabel.textContent = `${chamber.name} — Arrow Keys, WASD, or Drag`;
 }
 
-modalCloseBtn.addEventListener("click", closeModal);
-modalBackdrop.addEventListener("click", (event) => {
-  if (event.target === modalBackdrop) closeModal();
-});
-
-function startGame() {
-  inGame = true;
-  homeScreen.classList.add("hidden");
-  gameScreen.classList.remove("hidden");
+function launchGame() {
+  const chamber = CHAMBERS[selectedChamberKey];
+  game.rotorSpeed = Number(rotorSpeedSelect.value) || chamber.speed;
   game.paused = false;
   toggleSpinBtn.textContent = "Pause";
   game.reset();
+  updateBriefingText();
+  showScreen("gameScreen");
 }
 
-function returnHome() {
-  inGame = false;
-  gameScreen.classList.add("hidden");
-  homeScreen.classList.remove("hidden");
-}
-
-// Home menu button handlers
-playBtn.addEventListener("click", startGame);
-homeBtn.addEventListener("click", returnHome);
-
-howToPlayBtn.addEventListener("click", () => {
-  showModal(
-    "How to Play",
-    `<ul>
-      <li>Use gentle counter-movements to keep the spinning brass core centered.</li>
-      <li>Watch the <strong>Stability</strong> readout — tilting too far lowers stability.</li>
-      <li>Press <strong>Pause</strong> or <strong>Space</strong> at any time to freeze the forge.</li>
-      <li>Press <strong>Reset</strong> or <strong>R</strong> to re-center the gyroscope.</li>
-    </ul>`
-  );
+// Home page button navigation
+document.getElementById("playBtn").addEventListener("click", () => {
+  updateBriefingText();
+  showScreen("briefingScreen");
 });
+document.getElementById("howToPlayBtn").addEventListener("click", () => showScreen("instructionsScreen"));
+document.getElementById("controlsBtn").addEventListener("click", () => showScreen("controlsScreen"));
+document.getElementById("chambersBtn").addEventListener("click", () => showScreen("chambersScreen"));
+document.getElementById("settingsBtn").addEventListener("click", () => showScreen("settingsScreen"));
+document.getElementById("exitBtn").addEventListener("click", () => showScreen("exitScreen"));
 
-controlsBtn.addEventListener("click", () => {
-  showModal(
-    "Controls",
-    `<ul>
-      <li><strong>Arrow Keys / WASD</strong> — Tilt the gyroscope rings</li>
-      <li><strong>Pointer / Touch Drag</strong> — Apply smooth manual torque</li>
-      <li><strong>Space</strong> — Pause or resume the simulation</li>
-      <li><strong>R</strong> — Reset gyroscope balance</li>
-    </ul>`
-  );
-});
-
-chambersBtn.addEventListener("click", () => {
-  showModal(
-    "Forge Chambers",
-    `<div class="chamber-list">
-      <div class="chamber-item"><strong>I. Obsidian Crucible</strong> — Calibration chamber (Active)</div>
-      <div class="chamber-item"><strong>II. Brass Pendulum</strong> — Coming soon</div>
-      <div class="chamber-item"><strong>III. Ember Core</strong> — Coming soon</div>
-    </div>`
-  );
-});
-
-settingsBtn.addEventListener("click", () => {
-  showModal(
-    "Settings",
-    `<div class="setting-row">
-      <span>Rotor Speed</span>
-      <select id="rotorSpeedSelect">
-        <option value="3.5" ${game.rotorSpeed === 3.5 ? "selected" : ""}>Slow</option>
-        <option value="5.2" ${game.rotorSpeed === 5.2 ? "selected" : ""}>Standard</option>
-        <option value="8.0" ${game.rotorSpeed === 8.0 ? "selected" : ""}>High</option>
-      </select>
-    </div>`
-  );
-
-  const select = document.getElementById("rotorSpeedSelect");
-  select.addEventListener("change", () => {
-    game.rotorSpeed = Number(select.value);
+// Generic [data-nav] back/forward buttons
+document.querySelectorAll("[data-nav]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.getAttribute("data-nav");
+    if (target === "briefingScreen") updateBriefingText();
+    showScreen(target);
   });
 });
 
-exitBtn.addEventListener("click", () => {
-  showModal(
-    "Exit Gyroforge",
-    `<p>Thank you for visiting the forge. You may close this browser tab whenever you are ready, or click <strong>Close</strong> to return to the menu.</p>`
-  );
+// Launch from Chamber Briefing
+document.getElementById("launchChamberBtn").addEventListener("click", launchGame);
+
+// Chamber selection cards
+document.querySelectorAll(".chamber-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    selectedChamberKey = card.getAttribute("data-chamber");
+    document.querySelectorAll(".chamber-card").forEach((c) => c.classList.remove("selected"));
+    card.classList.add("selected");
+    updateBriefingText();
+  });
 });
 
-// Game screen buttons
+// Settings: live rotor speed update
+rotorSpeedSelect.addEventListener("change", () => {
+  game.rotorSpeed = Number(rotorSpeedSelect.value);
+});
+
+// Game screen controls
 toggleSpinBtn.addEventListener("click", () => {
   const isPaused = game.togglePause();
   toggleSpinBtn.textContent = isPaused ? "Resume" : "Pause";
@@ -142,6 +129,10 @@ toggleSpinBtn.addEventListener("click", () => {
 
 resetBtn.addEventListener("click", () => {
   game.reset();
+});
+
+homeBtn.addEventListener("click", () => {
+  showScreen("homeScreen");
 });
 
 window.addEventListener("keydown", (event) => {
