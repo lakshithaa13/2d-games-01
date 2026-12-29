@@ -34,8 +34,12 @@ const CHAMBERS = {
   },
 };
 
+const CHAMBER_ORDER = ["crucible", "pendulum", "ember", "unstable", "grand"];
+let unlockedCount = 1; // Only Chamber 1 unlocked initially
+let completedChambers = new Set();
 let selectedChamberKey = "crucible";
 let inGame = false;
+let completionShownForRun = false;
 
 // Screen map
 const screens = {
@@ -72,8 +76,33 @@ const rotorSpeedSelect = document.getElementById("rotorSpeedSelect");
 const input = new InputHandler(canvas);
 const game = new GyroscopeGame(canvas, hudElements);
 
+function refreshChamberCards() {
+  document.querySelectorAll(".chamber-card").forEach((card) => {
+    const key = card.getAttribute("data-chamber");
+    const index = CHAMBER_ORDER.indexOf(key);
+    const unlocked = index < unlockedCount;
+    const done = completedChambers.has(key);
+
+    card.classList.toggle("locked", !unlocked);
+    card.classList.toggle("selected", key === selectedChamberKey);
+    card.disabled = !unlocked;
+
+    const tag = card.querySelector("span");
+    if (tag) {
+      if (!unlocked) {
+        tag.textContent = "Locked — complete the previous chamber to unlock.";
+      } else if (done) {
+        tag.textContent = `${CHAMBERS[key].desc.split(".")[0]} — ✓ Completed`;
+      }
+    }
+  });
+}
+
 function showScreen(screenId) {
   inGame = screenId === "gameScreen";
+  if (screenId === "chambersScreen") {
+    refreshChamberCards();
+  }
   Object.entries(screens).forEach(([id, el]) => {
     el.classList.toggle("hidden", id !== screenId);
   });
@@ -88,6 +117,7 @@ function updateBriefingText() {
 
 function launchGame() {
   const chamber = CHAMBERS[selectedChamberKey];
+  completionShownForRun = false;
   game.setChamber(selectedChamberKey);
   game.rotorSpeed = Number(rotorSpeedSelect.value) || chamber.speed;
   game.paused = false;
@@ -120,12 +150,14 @@ document.querySelectorAll("[data-nav]").forEach((btn) => {
 // Launch from Chamber Briefing
 document.getElementById("launchChamberBtn").addEventListener("click", launchGame);
 
-// Chamber selection cards
+// Chamber selection cards (only unlocked chambers are selectable; routes through Briefing)
 document.querySelectorAll(".chamber-card").forEach((card) => {
   card.addEventListener("click", () => {
-    selectedChamberKey = card.getAttribute("data-chamber");
-    document.querySelectorAll(".chamber-card").forEach((c) => c.classList.remove("selected"));
-    card.classList.add("selected");
+    const key = card.getAttribute("data-chamber");
+    const index = CHAMBER_ORDER.indexOf(key);
+    if (index >= unlockedCount) return;
+    selectedChamberKey = key;
+    refreshChamberCards();
     updateBriefingText();
   });
 });
@@ -167,11 +199,15 @@ window.addEventListener("keydown", (event) => {
       Digit4: "unstable",
       Digit5: "grand",
     };
-    selectedChamberKey = map[code];
-    document.querySelectorAll(".chamber-card").forEach((c) => {
-      c.classList.toggle("selected", c.getAttribute("data-chamber") === selectedChamberKey);
-    });
+    const key = map[code];
+    const idx = CHAMBER_ORDER.indexOf(key);
+    if (idx >= unlockedCount) return; // Prevent skipping locked chambers
+    selectedChamberKey = key;
+    refreshChamberCards();
     updateBriefingText();
+    if (!inGame) {
+      showScreen("briefingScreen");
+    }
     return;
   }
 
@@ -202,6 +238,17 @@ function loop(now) {
   if (inGame) {
     game.update(dt, input.getTiltInput(), input.keys);
     game.draw();
+
+    // Check sequential chamber completion (unlocks next chamber manually; no auto-skip)
+    if (!completionShownForRun && game.isChamberComplete()) {
+      completionShownForRun = true;
+      completedChambers.add(selectedChamberKey);
+      const currentIdx = CHAMBER_ORDER.indexOf(selectedChamberKey);
+      if (currentIdx + 1 >= unlockedCount && currentIdx + 1 < CHAMBER_ORDER.length) {
+        unlockedCount = currentIdx + 2;
+      }
+      refreshChamberCards();
+    }
   }
 
   requestAnimationFrame(loop);

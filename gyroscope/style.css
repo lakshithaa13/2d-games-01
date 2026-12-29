@@ -228,6 +228,17 @@ body {
   box-shadow: 0 0 14px rgba(212, 168, 67, 0.18);
 }
 
+.chamber-card.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.chamber-card.locked:hover {
+  border-color: rgba(156, 111, 38, 0.4);
+  background: rgba(7, 8, 11, 0.65);
+}
+
 .brass-select {
   background: #101218;
   color: var(--brass-highlight);

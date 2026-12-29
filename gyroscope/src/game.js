@@ -151,6 +151,27 @@ export class GyroscopeGame {
   }
 
   /**
+   * Returns true when all sequential objectives for the active chamber are complete.
+   */
+  isChamberComplete() {
+    if (!this.aetherNodes || !this.ringCollectibles || !this.gyroscope) return false;
+    const aetherProgress = getAetherProgress(this.aetherNodes);
+    const aetherDone = aetherProgress.remaining === 0;
+    const ringProgress = getRingProgress(this.ringCollectibles);
+    const ringsDone = ringProgress.totalCollected === ringProgress.total;
+    const aligned = this.gyroscope.getAlignment().aligned;
+
+    if (this.chamberId === "crucible") {
+      return aetherDone && ringsDone && aligned;
+    }
+    if (this.chamberId === "pendulum" || this.chamberId === "grand") {
+      return aetherProgress.activated >= 1 && aligned && aetherDone;
+    }
+    // Chamber 3 (ember) & Chamber 4 (unstable)
+    return aligned && aetherDone;
+  }
+
+  /**
    * Builds a cached offscreen obsidian metal plate with subtle brushed grain
    * so rendering stays fast and crisp every frame.
    */
