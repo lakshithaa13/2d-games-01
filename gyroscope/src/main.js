@@ -57,6 +57,34 @@ const CHAMBERS = {
   },
 };
 
+// Explicit game state management enum
+const GAME_STATES = {
+  MENU: "MENU",
+  HOW_TO: "HOW_TO",
+  CONTROLS: "CONTROLS",
+  CHAMBER_BRIEFING: "CHAMBER_BRIEFING",
+  LEVEL_SELECT: "LEVEL_SELECT",
+  SETTINGS: "SETTINGS",
+  PLAYING: "PLAYING",
+  PAUSED: "PAUSED",
+  LEVEL_COMPLETE: "LEVEL_COMPLETE",
+  EXITED: "EXITED",
+};
+
+const SCREEN_TO_STATE = {
+  homeScreen: GAME_STATES.MENU,
+  instructionsScreen: GAME_STATES.HOW_TO,
+  controlsScreen: GAME_STATES.CONTROLS,
+  briefingScreen: GAME_STATES.CHAMBER_BRIEFING,
+  chambersScreen: GAME_STATES.LEVEL_SELECT,
+  settingsScreen: GAME_STATES.SETTINGS,
+  gameScreen: GAME_STATES.PLAYING,
+  levelCompleteScreen: GAME_STATES.LEVEL_COMPLETE,
+  exitScreen: GAME_STATES.EXITED,
+};
+
+let currentState = GAME_STATES.MENU;
+
 const CHAMBER_ORDER = ["crucible", "pendulum", "ember", "unstable", "grand"];
 let unlockedCount = 1; // Only Chamber 1 unlocked initially
 let completedChambers = new Set();
@@ -73,8 +101,14 @@ const screens = {
   chambersScreen: document.getElementById("chambersScreen"),
   settingsScreen: document.getElementById("settingsScreen"),
   exitScreen: document.getElementById("exitScreen"),
+  levelCompleteScreen: document.getElementById("levelCompleteScreen"),
   gameScreen: document.getElementById("gameScreen"),
 };
+
+const completeChamberName = document.getElementById("completeChamberName");
+const completeSummary = document.getElementById("completeSummary");
+const nextChamberBtn = document.getElementById("nextChamberBtn");
+const replayChamberBtn = document.getElementById("replayChamberBtn");
 
 // Briefing & header labels
 const briefingChamberName = document.getElementById("briefingChamberName");
@@ -123,6 +157,7 @@ function refreshChamberCards() {
 }
 
 function showScreen(screenId) {
+  currentState = SCREEN_TO_STATE[screenId] || GAME_STATES.MENU;
   inGame = screenId === "gameScreen";
   if (screenId === "chambersScreen") {
     refreshChamberCards();
@@ -195,7 +230,24 @@ rotorSpeedSelect.addEventListener("change", () => {
 // Game screen controls
 toggleSpinBtn.addEventListener("click", () => {
   const isPaused = game.togglePause();
+  currentState = isPaused ? GAME_STATES.PAUSED : GAME_STATES.PLAYING;
   toggleSpinBtn.textContent = isPaused ? "Resume" : "Pause";
+});
+
+// Level Complete manual actions (no auto-skip)
+nextChamberBtn.addEventListener("click", () => {
+  const currentIdx = CHAMBER_ORDER.indexOf(selectedChamberKey);
+  if (currentIdx + 1 < CHAMBER_ORDER.length) {
+    selectedChamberKey = CHAMBER_ORDER[currentIdx + 1];
+    updateBriefingText();
+    showScreen("briefingScreen");
+  } else {
+    showScreen("chambersScreen");
+  }
+});
+
+replayChamberBtn.addEventListener("click", () => {
+  launchGame();
 });
 
 resetBtn.addEventListener("click", () => {
@@ -264,15 +316,24 @@ function loop(now) {
     game.update(dt, input.getTiltInput(), input.keys);
     game.draw();
 
-    // Check sequential chamber completion (unlocks next chamber manually; no auto-skip)
+    // Check sequential chamber completion (unlocks next chamber & enters LEVEL_COMPLETE manually)
     if (!completionShownForRun && game.isChamberComplete()) {
       completionShownForRun = true;
       completedChambers.add(selectedChamberKey);
       const currentIdx = CHAMBER_ORDER.indexOf(selectedChamberKey);
-      if (currentIdx + 1 >= unlockedCount && currentIdx + 1 < CHAMBER_ORDER.length) {
+      const hasNext = currentIdx + 1 < CHAMBER_ORDER.length;
+      if (hasNext && currentIdx + 1 >= unlockedCount) {
         unlockedCount = currentIdx + 2;
       }
       refreshChamberCards();
+
+      // Transition to LEVEL_COMPLETE state without auto-skipping into the next chamber
+      completeChamberName.textContent = CHAMBERS[selectedChamberKey].name;
+      completeSummary.textContent = hasNext
+        ? `Unlocked ${CHAMBERS[CHAMBER_ORDER[currentIdx + 1]].name}. Click Next Chamber Briefing when ready.`
+        : "You completed all five chambers of GYROFORGE!";
+      nextChamberBtn.classList.toggle("hidden", !hasNext);
+      showScreen("levelCompleteScreen");
     }
   }
 
