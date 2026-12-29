@@ -180,6 +180,8 @@ function updateBriefingText() {
 function launchGame() {
   const chamber = CHAMBERS[selectedChamberKey];
   completionShownForRun = false;
+  lastActivatedNodes = 0;
+  lastCollectedRings = 0;
   game.setChamber(selectedChamberKey);
   game.rotorSpeed = Number(rotorSpeedSelect.value) || chamber.speed;
   game.paused = false;
