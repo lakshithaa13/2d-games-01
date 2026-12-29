@@ -18,9 +18,9 @@ const CHAMBERS = {
     speed: 6.4,
   },
   ember: {
-    name: "III. Ember Core",
-    desc: "The crucible glows white-hot. Master the high-speed spinning core under intense forge energy.",
-    speed: 8.6,
+    name: "III. Turbulent Winds",
+    desc: "Strong forge drafts sweep across the chamber. Align the gyroscope rings to calm the winds and activate all Aether nodes.",
+    speed: 7.4,
   },
 };
 

@@ -240,8 +240,9 @@ export class GyroscopeGame {
       Math.min(100, Math.round(100 - (tiltMag / 45) * 100 + (alignment.aligned ? 10 : 0)))
     );
 
-    // Subtle oscillating forge wind influence (gentler when rings are aligned)
-    const windBase = Math.sin(this.time * 0.7) * 85;
+    // Subtle oscillating forge wind influence (stronger in Chamber 3: Turbulent Winds)
+    const windStrength = this.chamberId === "ember" ? 130 : 85;
+    const windBase = Math.sin(this.time * (this.chamberId === "ember" ? 0.95 : 0.7)) * windStrength;
     this.windForce = alignment.aligned ? windBase * 0.45 : windBase;
 
     // Update playable character against active platforms + conveyor belt
@@ -428,8 +429,12 @@ export class GyroscopeGame {
       drawHazards(ctx, this.hazards);
     }
 
-    // Chamber 1 & Chamber 2: sequential objective banners
-    if (this.chamberId === "crucible" || this.chamberId === "pendulum") {
+    // Chamber 1, 2 & 3: sequential objective banners
+    if (
+      this.chamberId === "crucible" ||
+      this.chamberId === "pendulum" ||
+      this.chamberId === "ember"
+    ) {
       const aetherProgress = getAetherProgress(this.aetherNodes);
       const aetherDone = aetherProgress.remaining === 0;
       const ringsDone =
@@ -452,7 +457,7 @@ export class GyroscopeGame {
           stepText = "CHAMBER 1 COMPLETE — The Awakening!";
           stepColor = "#f3d27a";
         }
-      } else {
+      } else if (this.chamberId === "pendulum") {
         const reversedOnce = aetherProgress.activated >= 1;
         stepText = "STEP 1/3: Activate an Aether Node to Reverse Conveyor";
         stepColor = "#ff9d42";
@@ -464,6 +469,17 @@ export class GyroscopeGame {
           stepColor = "#7dd3fc";
         } else if (reversedOnce && aligned && aetherDone) {
           stepText = "CHAMBER 2 COMPLETE — Reversed Chamber!";
+          stepColor = "#f3d27a";
+        }
+      } else {
+        const windDirLabel = (this.windForce || 0) >= 0 ? "WIND ►" : "◄ WIND";
+        stepText = `STEP 1/2 (${windDirLabel}): Align Rings (Q/E & Z/C)`;
+        stepColor = "#7dd3fc";
+        if (aligned && !aetherDone) {
+          stepText = `STEP 2/2 (${windDirLabel}): Activate all 4 Aether Nodes`;
+          stepColor = "#f3d27a";
+        } else if (aetherDone && aligned) {
+          stepText = "CHAMBER 3 COMPLETE — Turbulent Winds!";
           stepColor = "#f3d27a";
         }
       }
