@@ -323,27 +323,48 @@ export class GyroscopeGame {
 
   updateHUD() {
     const stability = this.stability ?? 100;
+    const ap = this.aetherNodes ? getAetherProgress(this.aetherNodes) : { activated: 0, total: 4 };
+    const rp = this.ringCollectibles
+      ? getRingProgress(this.ringCollectibles)
+      : { outerCollected: 0, outerTotal: 2, innerCollected: 0, innerTotal: 2 };
+    const aligned = this.gyroscope ? this.gyroscope.getAlignment().aligned : false;
+    const diffDeg = this.gyroscope ? this.gyroscope.getAlignment().diffDeg : 0;
 
-    this.hud.tiltX.textContent = `${this.tiltX.toFixed(1)}°`;
-    this.hud.tiltY.textContent = `${this.tiltY.toFixed(1)}°`;
-    this.hud.stability.textContent = `${stability}%`;
+    // 1. Stability
+    if (this.hud.stability) {
+      this.hud.stability.textContent = `${stability}%`;
+    }
 
-    if (this.hud.alignment && this.gyroscope) {
-      const { aligned, diffDeg } = this.gyroscope.getAlignment();
+    // 2. Alignment
+    if (this.hud.alignment) {
       this.hud.alignment.textContent = aligned ? "ALIGNED" : `OFF ${diffDeg.toFixed(0)}°`;
       this.hud.alignment.style.color = aligned ? "#f3d27a" : "#ff9d42";
     }
 
-    if (this.hud.aether && this.aetherNodes) {
-      const { activated, total } = getAetherProgress(this.aetherNodes);
-      this.hud.aether.textContent = `${activated}/${total}`;
-      this.hud.aether.style.color = activated === total ? "#f3d27a" : "#7dd3fc";
+    // 3. Aether Node Counter
+    if (this.hud.aether) {
+      this.hud.aether.textContent = `${ap.activated}/${ap.total}`;
+      this.hud.aether.style.color = ap.activated === ap.total ? "#f3d27a" : "#7dd3fc";
     }
 
-    if (this.hud.rings && this.ringCollectibles) {
-      const rp = getRingProgress(this.ringCollectibles);
-      this.hud.rings.textContent = `O ${rp.outerCollected}/${rp.outerTotal} · I ${rp.innerCollected}/${rp.innerTotal}`;
-      this.hud.rings.style.color = rp.totalCollected === rp.total ? "#f3d27a" : "#efe3c6";
+    // 4. Outer Ring Progress
+    if (this.hud.outerRing) {
+      this.hud.outerRing.textContent = `${rp.outerCollected}/${rp.outerTotal}`;
+      this.hud.outerRing.style.color =
+        rp.outerCollected === rp.outerTotal ? "#f3d27a" : "#efe3c6";
+    }
+
+    // 5. Inner Ring Progress
+    if (this.hud.innerRing) {
+      this.hud.innerRing.textContent = `${rp.innerCollected}/${rp.innerTotal}`;
+      this.hud.innerRing.style.color =
+        rp.innerCollected === rp.innerTotal ? "#f3d27a" : "#efe3c6";
+    }
+
+    // 6. Player Score (Aether × 100 + Rings × 50 + Alignment bonus)
+    if (this.hud.score) {
+      const score = ap.activated * 100 + (rp.outerCollected + rp.innerCollected) * 50 + (aligned ? 50 : 0);
+      this.hud.score.textContent = `${score}`;
     }
   }
 

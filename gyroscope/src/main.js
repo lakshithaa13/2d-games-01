@@ -85,12 +85,12 @@ const activeChamberLabel = document.getElementById("activeChamberLabel");
 // Game elements
 const canvas = document.getElementById("gameCanvas");
 const hudElements = {
-  tiltX: document.getElementById("tiltX"),
-  tiltY: document.getElementById("tiltY"),
   stability: document.getElementById("stability"),
   alignment: document.getElementById("alignmentStatus"),
   aether: document.getElementById("aetherProgress"),
-  rings: document.getElementById("ringProgress"),
+  outerRing: document.getElementById("outerRingProgress"),
+  innerRing: document.getElementById("innerRingProgress"),
+  score: document.getElementById("scoreValue"),
 };
 const toggleSpinBtn = document.getElementById("toggleSpinBtn");
 const resetBtn = document.getElementById("resetBtn");
