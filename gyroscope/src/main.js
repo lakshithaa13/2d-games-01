@@ -5,32 +5,55 @@
 import { GyroscopeGame } from "./game.js";
 import { InputHandler } from "./input.js";
 
-// Chamber definitions
+// Chamber definitions & individual briefings
 const CHAMBERS = {
   crucible: {
     name: "I. The Awakening",
-    desc: "A wide, hazard-free forge chamber. Follow the 3 sequential objectives: activate Aether nodes, collect rings, and align the outer gyroscope ring.",
+    desc: "A wide, hazard-free forge chamber designed to introduce movement, jumping, Aether nodes, ring collection, and gyroscope alignment.",
     speed: 4.5,
+    steps: [
+      "Jump across the wide brass platforms to activate all 4 Aether Nodes.",
+      "Collect all 2 Outer (brass) and 2 Inner (copper) Rings.",
+      "Rotate the Outer (Q/E) and Inner (Z/C) rings until ALIGNED.",
+    ],
   },
   pendulum: {
     name: "II. Reversed Chamber",
-    desc: "Reverse the mechanical conveyor belt, align the gyroscope rings, and activate all Aether nodes amid simple forge obstacles.",
+    desc: "The mechanical conveyor belt reverses whenever an Aether node powers up. Dodge simple gears and pistons while aligning the forge.",
     speed: 6.4,
+    steps: [
+      "Activate your first Aether Node to reverse the conveyor belt.",
+      "Rotate the Outer (Q/E) and Inner (Z/C) rings until ALIGNED.",
+      "Activate all remaining Aether Nodes to complete the chamber.",
+    ],
   },
   ember: {
     name: "III. Turbulent Winds",
-    desc: "Strong forge drafts sweep across the chamber. Align the gyroscope rings to calm the winds and activate all Aether nodes.",
+    desc: "Strong oscillating forge drafts push across the chamber. Align the gyroscope rings to calm the wind before finishing the nodes.",
     speed: 7.4,
+    steps: [
+      "Watch the wind direction indicator and align the rings (Q/E & Z/C).",
+      "Move carefully against the draft and activate all 4 Aether Nodes.",
+    ],
   },
   unstable: {
     name: "IV. The Unstable Forge",
-    desc: "Shaking iron platforms require steady balance. Align the gyroscope rings to stabilize them and activate all Aether nodes.",
+    desc: "Dark-iron platforms shake and collapse briefly after you step on them. Use the stable center anchor and telegraphed piston timing.",
     speed: 7.0,
+    steps: [
+      "Align the Outer (Q/E) and Inner (Z/C) rings to improve platform stability.",
+      "Jump across the unstable platforms and activate all 4 Aether Nodes.",
+    ],
   },
   grand: {
     name: "V. The Grand Gyro",
-    desc: "The final forge trial. Reverse the conveyor, align the gyroscope rings, and activate all 5 Aether nodes while dodging moving gears and two slow pistons.",
+    desc: "The final trial inside the obsidian forge. Master conveyor reversal, ring alignment, patrolling gears, and two slow telegraphed pistons.",
     speed: 7.6,
+    steps: [
+      "Activate an Aether Node to reverse the conveyor belt.",
+      "Align the Outer (Q/E) and Inner (Z/C) gyroscope rings.",
+      "Activate all 5 Aether Nodes while avoiding gears and both pistons.",
+    ],
   },
 };
 
@@ -56,6 +79,7 @@ const screens = {
 // Briefing & header labels
 const briefingChamberName = document.getElementById("briefingChamberName");
 const briefingChamberDesc = document.getElementById("briefingChamberDesc");
+const briefingSteps = document.getElementById("briefingSteps");
 const activeChamberLabel = document.getElementById("activeChamberLabel");
 
 // Game elements
@@ -112,6 +136,7 @@ function updateBriefingText() {
   const chamber = CHAMBERS[selectedChamberKey];
   briefingChamberName.textContent = chamber.name;
   briefingChamberDesc.textContent = chamber.desc;
+  briefingSteps.innerHTML = chamber.steps.map((s) => `<li>${s}</li>`).join("");
   activeChamberLabel.textContent = `${chamber.name} — Arrow Keys, WASD, or Drag`;
 }
 
